@@ -1,0 +1,341 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link href="../../common/css/sf.css" rel="stylesheet" type="text/css" />
+<title>BagPerm: Insertion Sort With Bags</title>
+<link href="../../common/jquery-ui/jquery-ui.css" rel="stylesheet">
+<script src="../../common/jquery-ui/external/jquery/jquery.js"></script>
+<script src="../../common/jquery-ui/jquery-ui.js"></script>
+<script src="../../common/toggleproofs.js"></script>
+<link href="../../common/css/vfa.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../common/slides.js"></script>
+<link href="../../common/css/slides.css" rel="stylesheet" type="text/css"/>
+<script src="../../common/jscoq.js" type="module"></script>
+<script src="/jscoq/node_modules/jscoq/dist/frontend/index.js" type="module"></script>
+<link href="../../common/css/jscoq.css" rel="stylesheet" type="text/css" />
+<link href="/jscoq/node_modules/jscoq/dist/frontend/index.css" rel="stylesheet" type="text/css" />
+<link rel="icon" href="/jscoq/node_modules/jscoq/frontend/classic/images/favicon.png">
+</head>
+
+<body>
+
+<div id="page">
+
+<div id="header">
+<div id='logoinheader'><a href='https://softwarefoundations.cis.upenn.edu'>
+<img src='../../common/media/image/sf_logo_sm.png' alt='Software Foundations Logo'></a></div>
+<div class='booktitleinheader'><a href='index.html'>Volume 3: Verified Functional Algorithms</a></div>
+<ul id='menu'>
+   <li class='section_name'><a href='toc.html'>Table of Contents</a></li>
+   <li class='section_name'><a href='coqindex.html'>Index</a></li>
+   <li class='section_name'><a href='deps.html'>Roadmap</a></li>
+</ul>
+</div>
+
+<div id="main">
+
+<h1 class="libtitle">BagPerm<span class="subtitle">Insertion Sort With Bags</span></h1>
+
+
+<div class="doc">
+
+<div class="paragraph"> </div>
+
+ We have seen how to specify algorithms on "collections", such as
+    sorting algorithms, using <span class="inlinecode"><span class="id" title="var">Permutation</span></span>s.  Instead of using
+    permutations, another way to specify these algorithms is to use
+    <i>bags</i> (also called <i>multisets</i>), which we introduced in <a href="Lists.html"><span class="inlineref">Lists</span></a>.
+    A <i>set</i> of values is like a list with no repeats where
+    the order does not matter.  A <i>multiset</i> is like a list, possibly
+    with repeats, where the order does not matter.  Whereas the principal
+    query on a set is whether a given element appears in it, the
+    principal query on a bag is <i>how many</i> times a given element appears
+    in it.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">From</span> <span class="id" title="var">Coq</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="var">Strings.String</span>. <span class="comment">(*&nbsp;for&nbsp;manual&nbsp;grading&nbsp;*)</span><br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Coq</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="var">Setoid</span> <span class="id" title="var">Morphisms</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">VFA</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="var">Perm</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">VFA</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="keyword">Sort</span>.<br/>
+</div>
+
+<div class="doc">
+To keep this chapter more self-contained,
+we restate the critical definitions from <a href="Lists.html"><span class="inlineref">Lists</span></a>.
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">bag</span> := <span class="id" title="var">list</span> <span class="id" title="var">nat</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Fixpoint</span> <span class="id" title="var">count</span> (<span class="id" title="var">v</span>:<span class="id" title="var">nat</span>) (<span class="id" title="var">s</span>:<span class="id" title="var">bag</span>) : <span class="id" title="var">nat</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <span class="id" title="var">s</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <span class="id" title="var">nil</span> ⇒ 0<br/>
+&nbsp;&nbsp;| <span class="id" title="var">h</span> :: <span class="id" title="var">t</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<span class="id" title="keyword">if</span> <span class="id" title="var">h</span> =? <span class="id" title="var">v</span> <span class="id" title="keyword">then</span> 1 <span class="id" title="keyword">else</span> 0) + <span class="id" title="var">count</span> <span class="id" title="var">v</span> <span class="id" title="var">t</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+</div>
+
+<div class="doc">
+We will say two bags are <i>equivalent</i> if they have the same number
+    of copies of every possible element.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">bag_eqv</span> (<span class="id" title="var">b<sub>1</sub></span> <span class="id" title="var">b<sub>2</sub></span>: <span class="id" title="var">bag</span>) : <span class="id" title="keyword">Prop</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">∀</span> <span class="id" title="var">n</span>, <span class="id" title="var">count</span> <span class="id" title="var">n</span> <span class="id" title="var">b<sub>1</sub></span> = <span class="id" title="var">count</span> <span class="id" title="var">n</span> <span class="id" title="var">b<sub>2</sub></span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab43"></a><h4 class="section">Exercise: 2 stars, standard (bag_eqv_properties)</h4>
+
+</div>
+<div class="code">
+
+<span class="comment">(*&nbsp;It&nbsp;is&nbsp;easy&nbsp;to&nbsp;prove&nbsp;<span class="inlinecode"><span class="id" title="var">bag_eqv</span></span>&nbsp;is&nbsp;an&nbsp;equivalence&nbsp;relation.&nbsp;*)</span><br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">bag_eqv_refl</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">b</span>, <span class="id" title="var">bag_eqv</span> <span class="id" title="var">b</span> <span class="id" title="var">b</span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">bag_eqv_sym</span>: <span class="id" title="keyword">∀</span> <span class="id" title="var">b<sub>1</sub></span> <span class="id" title="var">b<sub>2</sub></span>, <span class="id" title="var">bag_eqv</span> <span class="id" title="var">b<sub>1</sub></span> <span class="id" title="var">b<sub>2</sub></span> → <span class="id" title="var">bag_eqv</span> <span class="id" title="var">b<sub>2</sub></span> <span class="id" title="var">b<sub>1</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">bag_eqv_trans</span>: <span class="id" title="keyword">∀</span> <span class="id" title="var">b<sub>1</sub></span> <span class="id" title="var">b<sub>2</sub></span> <span class="id" title="var">b<sub>3</sub></span>, <span class="id" title="var">bag_eqv</span> <span class="id" title="var">b<sub>1</sub></span> <span class="id" title="var">b<sub>2</sub></span> → <span class="id" title="var">bag_eqv</span> <span class="id" title="var">b<sub>2</sub></span> <span class="id" title="var">b<sub>3</sub></span> → <span class="id" title="var">bag_eqv</span> <span class="id" title="var">b<sub>1</sub></span> <span class="id" title="var">b<sub>3</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+</div>
+
+<div class="doc">
+The following little lemma is handy in a couple of places.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">bag_eqv_cons</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">x</span> <span class="id" title="var">b<sub>1</sub></span> <span class="id" title="var">b<sub>2</sub></span>, <span class="id" title="var">bag_eqv</span> <span class="id" title="var">b<sub>1</sub></span> <span class="id" title="var">b<sub>2</sub></span> → <span class="id" title="var">bag_eqv</span> (<span class="id" title="var">x</span>::<span class="id" title="var">b<sub>1</sub></span>) (<span class="id" title="var">x</span>::<span class="id" title="var">b<sub>2</sub></span>).<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab44"></a><h1 class="section">Correctness</h1>
+
+<div class="paragraph"> </div>
+
+ A sorting algorithm must rearrange the elements into a list that
+    is totally ordered.  But let's say that a different way: the
+    algorithm must produce a list <i>with the same multiset of values</i>,
+    and this list must be totally ordered.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">is_a_sorting_algorithm'</span> (<span class="id" title="var">f</span>: <span class="id" title="var">list</span> <span class="id" title="var">nat</span> → <span class="id" title="var">list</span> <span class="id" title="var">nat</span>) :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">∀</span> <span class="id" title="var">al</span>, <span class="id" title="var">bag_eqv</span> <span class="id" title="var">al</span> (<span class="id" title="var">f</span> <span class="id" title="var">al</span>) ∧ <span class="id" title="var">sorted</span> (<span class="id" title="var">f</span> <span class="id" title="var">al</span>).<br/>
+</div>
+
+<div class="doc">
+<a id="lab45"></a><h4 class="section">Exercise: 3 stars, standard (insert_bag)</h4>
+ First, prove the auxiliary lemma <span class="inlinecode"><span class="id" title="var">insert_bag</span></span>, which will be
+    useful for proving <span class="inlinecode"><span class="id" title="var">sort_bag</span></span> below.  Your proof will be by
+    induction.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">insert_bag</span>: <span class="id" title="keyword">∀</span> <span class="id" title="var">x</span> <span class="id" title="var">l</span>, <span class="id" title="var">bag_eqv</span> (<span class="id" title="var">x</span>::<span class="id" title="var">l</span>) (<span class="id" title="var">insert</span> <span class="id" title="var">x</span> <span class="id" title="var">l</span>).<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab46"></a><h4 class="section">Exercise: 2 stars, standard (sort_bag)</h4>
+ Now prove that sort preserves bag contents.
+</div>
+<div class="code">
+<span class="id" title="keyword">Theorem</span> <span class="id" title="var">sort_bag</span>: <span class="id" title="keyword">∀</span> <span class="id" title="var">l</span>, <span class="id" title="var">bag_eqv</span> <span class="id" title="var">l</span> (<span class="id" title="var">sort</span> <span class="id" title="var">l</span>).<br/>
+<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+ Now we wrap it all up.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Theorem</span> <span class="id" title="var">insertion_sort_correct</span>:<br/>
+&nbsp;&nbsp;<span class="id" title="var">is_a_sorting_algorithm'</span> <span class="id" title="var">sort</span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+<span class="id" title="tactic">split</span>. <span class="id" title="tactic">apply</span> <span class="id" title="var">sort_bag</span>. <span class="id" title="tactic">apply</span> <span class="id" title="var">sort_sorted</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab47"></a><h4 class="section">Exercise: 1 star, standard (permutations_vs_multiset)</h4>
+ Compare your proofs of <span class="inlinecode"><span class="id" title="var">insert_perm</span>,</span> <span class="inlinecode"><span class="id" title="var">sort_perm</span></span> with your proofs
+    of <span class="inlinecode"><span class="id" title="var">insert_bag</span>,</span> <span class="inlinecode"><span class="id" title="var">sort_bag</span></span>.  Which proofs are simpler?
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> <span class="inlinecode"></span> <span class="inlinecode"></span> easier with permutations,
+
+</li>
+<li> <span class="inlinecode"></span> <span class="inlinecode"></span> easier with multisets
+
+</li>
+<li> <span class="inlinecode"></span> <span class="inlinecode"></span> about the same.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+   Regardless of "difficulty", which do you prefer / find easier to
+   think about?
+<ul class="doclist">
+<li> <span class="inlinecode"></span> <span class="inlinecode"></span> permutations or
+
+</li>
+<li> <span class="inlinecode"></span> <span class="inlinecode"></span> multisets
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+   Put an X in one box in each list.  <font size=-2>&#9744;</font>
+<div class="paragraph"> </div>
+
+<a id="lab48"></a><h1 class="section">Permutations and Multisets</h1>
+
+<div class="paragraph"> </div>
+
+ The two specifications of insertion sort are equivalent.  One
+    reason is that permutations and multisets are closely related.
+    We're going to prove:
+
+<div class="paragraph"> </div>
+
+       <span class="inlinecode"><span class="id" title="var">Permutation</span></span> <span class="inlinecode"><span class="id" title="var">al</span></span> <span class="inlinecode"><span class="id" title="var">bl</span></span> <span class="inlinecode">↔</span> <span class="inlinecode"><span class="id" title="var">bag_eqv</span></span> <span class="inlinecode"><span class="id" title="var">al</span></span> <span class="inlinecode"><span class="id" title="var">bl</span>.</span>
+<div class="paragraph"> </div>
+
+<a id="lab49"></a><h4 class="section">Exercise: 3 stars, standard (perm_bag)</h4>
+ The forward direction is straighforward, by induction on the evidence for
+    <span class="inlinecode"><span class="id" title="var">Permutation</span></span>:
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">perm_bag</span>:<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">∀</span> <span class="id" title="var">al</span> <span class="id" title="var">bl</span> : <span class="id" title="var">list</span> <span class="id" title="var">nat</span>,<br/>
+&nbsp;&nbsp;&nbsp;<span class="id" title="var">Permutation</span> <span class="id" title="var">al</span> <span class="id" title="var">bl</span> → <span class="id" title="var">bag_eqv</span> <span class="id" title="var">al</span> <span class="id" title="var">bl</span>.<br/>
+<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+ The other direction,
+    <span class="inlinecode"><span class="id" title="var">bag_eqv</span></span> <span class="inlinecode"><span class="id" title="var">al</span></span> <span class="inlinecode"><span class="id" title="var">bl</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">Permutation</span></span> <span class="inlinecode"><span class="id" title="var">al</span></span> <span class="inlinecode"><span class="id" title="var">bl</span></span>,
+    is surprisingly difficult.
+    This proof approach is due to Zhong Sheng Hu.
+    The first three lemmas are used to prove the fourth one.
+<div class="paragraph"> </div>
+
+<a id="lab50"></a><h4 class="section">Exercise: 2 stars, advanced (bag_nil_inv)</h4>
+
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">bag_nil_inv</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">b</span>, <span class="id" title="var">bag_eqv</span> [] <span class="id" title="var">b</span> → <span class="id" title="var">b</span> = [].<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab51"></a><h4 class="section">Exercise: 3 stars, advanced (bag_cons_inv)</h4>
+
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">bag_cons_inv</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">l</span> <span class="id" title="var">x</span> <span class="id" title="var">n</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">S</span> <span class="id" title="var">n</span> = <span class="id" title="var">count</span> <span class="id" title="var">x</span> <span class="id" title="var">l</span> →<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">∃</span> <span class="id" title="var">l<sub>1</sub></span> <span class="id" title="var">l<sub>2</sub></span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">l</span> = <span class="id" title="var">l<sub>1</sub></span> ++ <span class="id" title="var">x</span> :: <span class="id" title="var">l<sub>2</sub></span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;∧ <span class="id" title="var">count</span> <span class="id" title="var">x</span> (<span class="id" title="var">l<sub>1</sub></span> ++ <span class="id" title="var">l<sub>2</sub></span>) = <span class="id" title="var">n</span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab52"></a><h4 class="section">Exercise: 2 stars, advanced (count_insert_other)</h4>
+
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">count_insert_other</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">l<sub>1</sub></span> <span class="id" title="var">l<sub>2</sub></span> <span class="id" title="var">x</span> <span class="id" title="var">y</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">y</span> ≠ <span class="id" title="var">x</span> → <span class="id" title="var">count</span> <span class="id" title="var">y</span> (<span class="id" title="var">l<sub>1</sub></span> ++ <span class="id" title="var">x</span> :: <span class="id" title="var">l<sub>2</sub></span>) = <span class="id" title="var">count</span> <span class="id" title="var">y</span> (<span class="id" title="var">l<sub>1</sub></span> ++ <span class="id" title="var">l<sub>2</sub></span>).<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab53"></a><h4 class="section">Exercise: 3 stars, advanced (bag_perm)</h4>
+
+</div>
+<div class="code">
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">bag_perm</span>:<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">∀</span> <span class="id" title="var">al</span> <span class="id" title="var">bl</span>, <span class="id" title="var">bag_eqv</span> <span class="id" title="var">al</span> <span class="id" title="var">bl</span> → <span class="id" title="var">Permutation</span> <span class="id" title="var">al</span> <span class="id" title="var">bl</span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab54"></a><h1 class="section">The Main Theorem: Equivalence of Multisets and Permutations</h1>
+
+</div>
+<div class="code">
+<span class="id" title="keyword">Theorem</span> <span class="id" title="var">bag_eqv_iff_perm</span>:<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">∀</span> <span class="id" title="var">al</span> <span class="id" title="var">bl</span>, <span class="id" title="var">bag_eqv</span> <span class="id" title="var">al</span> <span class="id" title="var">bl</span> ↔ <span class="id" title="var">Permutation</span> <span class="id" title="var">al</span> <span class="id" title="var">bl</span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="tactic">split</span>. <span class="id" title="tactic">apply</span> <span class="id" title="var">bag_perm</span>. <span class="id" title="tactic">apply</span> <span class="id" title="var">perm_bag</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+Therefore, it doesn't matter whether you prove your sorting
+    algorithm using the Permutations method or the multiset method.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Corollary</span> <span class="id" title="var">sort_specifications_equivalent</span>:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">∀</span> <span class="id" title="var">sort</span>, <span class="id" title="var">is_a_sorting_algorithm</span> <span class="id" title="var">sort</span> ↔  <span class="id" title="var">is_a_sorting_algorithm'</span> <span class="id" title="var">sort</span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">unfold</span> <span class="id" title="var">is_a_sorting_algorithm</span>, <span class="id" title="var">is_a_sorting_algorithm'</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">split</span>; <span class="id" title="tactic">intros</span>;<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">destruct</span> (<span class="id" title="var">H</span> <span class="id" title="var">al</span>); <span class="id" title="tactic">split</span>; <span class="id" title="tactic">auto</span>;<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">apply</span> <span class="id" title="var">bag_eqv_iff_perm</span>; <span class="id" title="tactic">auto</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+</div>
+</div>
+
+<div id="footer">
+<hr/><a href="coqindex.html">Index</a><hr/>This page has been generated by <a href="http://coq.inria.fr/">coqdoc</a>
+</div>
+
+</div>
+
+</body>
+</html>

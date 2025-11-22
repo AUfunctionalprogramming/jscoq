@@ -1,0 +1,921 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link href="../../common/css/sf.css" rel="stylesheet" type="text/css" />
+<title>Himpl: Heap Entailment</title>
+<link href="../../common/jquery-ui/jquery-ui.css" rel="stylesheet">
+<script src="../../common/jquery-ui/external/jquery/jquery.js"></script>
+<script src="../../common/jquery-ui/jquery-ui.js"></script>
+<script src="../../common/toggleproofs.js"></script>
+<link href="../../common/css/slf.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../common/slides.js"></script>
+<link href="../../common/css/slides.css" rel="stylesheet" type="text/css"/>
+<script src="../../common/jscoq.js" type="module"></script>
+<script src="/jscoq/node_modules/jscoq/dist/frontend/index.js" type="module"></script>
+<link href="../../common/css/jscoq.css" rel="stylesheet" type="text/css" />
+<link href="/jscoq/node_modules/jscoq/dist/frontend/index.css" rel="stylesheet" type="text/css" />
+<link rel="icon" href="/jscoq/node_modules/jscoq/frontend/classic/images/favicon.png">
+</head>
+
+<body>
+
+<div id="page">
+
+<div id="header">
+<div id='logoinheader'><a href='https://softwarefoundations.cis.upenn.edu'>
+<img src='../../common/media/image/sf_logo_sm.png' alt='Software Foundations Logo'></a></div>
+<div class='booktitleinheader'><a href='index.html'>Volume 6: Separation Logic Foundations</a></div>
+<ul id='menu'>
+   <li class='section_name'><a href='toc.html'>Table of Contents</a></li>
+   <li class='section_name'><a href='coqindex.html'>Index</a></li>
+   <li class='section_name'><a href='deps.html'>Roadmap</a></li>
+</ul>
+</div>
+
+<div id="main">
+
+<h1 class="libtitle">Himpl<span class="subtitle">Heap Entailment</span></h1>
+
+
+<div class="code">
+
+<span class="id" title="keyword">Set Implicit Arguments</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">SLF</span> <span class="id" title="keyword">Require</span> <span class="id" title="var">LibSepReference</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">SLF</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Export</span> <span class="id" title="var">Hprop</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab103"></a><h1 class="section">First Pass</h1>
+
+<div class="paragraph"> </div>
+
+ This chapter presents the <i>entailment relations</i> <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span> and
+    <span class="inlinecode"><span class="id" title="var">Q<sub>1</sub></span></span> <span class="inlinecode">===&gt;</span> <span class="inlinecode"><span class="id" title="var">Q<sub>2</sub></span></span>.
+
+<div class="paragraph"> </div>
+
+    We'll also talk in more detail about what <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> and <span class="inlinecode"><span class="id" title="var">xchange</span></span> do.
+</div>
+
+<div class="doc">
+<a id="lab104"></a><h2 class="section">Definition of Entailment</h2>
+
+<div class="paragraph"> </div>
+
+ The <i>entailment relationship</i> <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span> asserts that any heap <span class="inlinecode"><span class="id" title="var">h</span></span> that
+    satisfies the heap predicate <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> also satisfies <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">himpl</span> (<span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span>:<span class="id" title="var">hprop</span>) : <span class="id" title="keyword">Prop</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">∀</span> (<span class="id" title="var">h</span>:<span class="id" title="var">heap</span>), <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">h</span> → <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">h</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Notation</span> &quot;H<sub>1</sub> ==&gt; H<sub>2</sub>" := (<span class="id" title="var">himpl</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span>) (<span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 55).<br/>
+</div>
+
+<div class="doc">
+Entailment is reflexive, transitive, and antisymmetric. It thus forms an
+    order relation on heap predicates.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_refl</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">H</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h</span>. <span class="id" title="tactic">hnf</span>. <span class="id" title="tactic">auto</span>. <span class="id" title="keyword">Qed</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_trans</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>3</sub></span>,<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H<sub>1</sub></span> ==&gt; <span class="id" title="var">H<sub>2</sub></span>) →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H<sub>2</sub></span> ==&gt; <span class="id" title="var">H<sub>3</sub></span>) →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H<sub>1</sub></span> ==&gt; <span class="id" title="var">H<sub>3</sub></span>).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="var">introv</span> <span class="id" title="var">M<sub>1</sub></span> <span class="id" title="var">M<sub>2</sub></span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h</span> <span class="id" title="var">H1h</span>. <span class="id" title="tactic">eauto</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab105"></a><h4 class="section">Exercise: 1 star, standard, optional (himpl_antisym)</h4>
+ Prove the antisymmetry of entailment result shown below. Hint: use
+    <span class="inlinecode"><span class="id" title="var">predicate_extensionality</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_antisym</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span>,<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H<sub>1</sub></span> ==&gt; <span class="id" title="var">H<sub>2</sub></span>) →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H<sub>2</sub></span> ==&gt; <span class="id" title="var">H<sub>1</sub></span>) →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> = <span class="id" title="var">H<sub>2</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+
+<div class="doc">
+<a id="lab106"></a><h2 class="section">Entailment for Postconditions</h2>
+
+<div class="paragraph"> </div>
+
+ The entailment relation on postconditions, written <span class="inlinecode"><span class="id" title="var">Q<sub>1</sub></span></span> <span class="inlinecode">===&gt;</span> <span class="inlinecode"><span class="id" title="var">Q<sub>2</sub></span></span>, asserts
+    that the heap predicate <span class="inlinecode"><span class="id" title="var">Q<sub>1</sub></span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> entails <span class="inlinecode"><span class="id" title="var">Q<sub>2</sub></span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> for any value <span class="inlinecode"><span class="id" title="var">v</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">qimpl</span> (<span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">Q<sub>2</sub></span>:<span class="id" title="var">val</span>→<span class="id" title="var">hprop</span>) : <span class="id" title="keyword">Prop</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">∀</span> (<span class="id" title="var">v</span>:<span class="id" title="var">val</span>), <span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">v</span> ==&gt; <span class="id" title="var">Q<sub>2</sub></span> <span class="id" title="var">v</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Notation</span> &quot;Q<sub>1</sub> ===&gt; Q<sub>2</sub>" := (<span class="id" title="var">qimpl</span> <span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">Q<sub>2</sub></span>) (<span class="id" title="tactic">at</span> <span class="id" title="keyword">level</span> 55).<br/>
+</div>
+
+<div class="doc">
+Entailment on postconditions also forms an order relation:
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">qimpl_refl</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">Q</span> ===&gt; <span class="id" title="var">Q</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">Q</span> <span class="id" title="var">v</span>. <span class="id" title="tactic">apply</span> <span class="id" title="var">himpl_refl</span>. <span class="id" title="keyword">Qed</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">qimpl_trans</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">Q<sub>2</sub></span> <span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">Q<sub>3</sub></span>,<br/>
+&nbsp;&nbsp;(<span class="id" title="var">Q<sub>1</sub></span> ===&gt; <span class="id" title="var">Q<sub>2</sub></span>) →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">Q<sub>2</sub></span> ===&gt; <span class="id" title="var">Q<sub>3</sub></span>) →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">Q<sub>1</sub></span> ===&gt; <span class="id" title="var">Q<sub>3</sub></span>).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="var">introv</span> <span class="id" title="var">M<sub>1</sub></span> <span class="id" title="var">M<sub>2</sub></span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">v</span>. <span class="id" title="tactic">eapply</span> <span class="id" title="var">himpl_trans</span>; <span class="id" title="tactic">eauto</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab107"></a><h4 class="section">Exercise: 1 star, standard, optional (qimpl_antisym)</h4>
+ Prove the antisymmetry of entailment on postconditions. Hint: exploit
+    <span class="inlinecode"><span class="id" title="var">functional_extensionality</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">qimpl_antisym</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">Q<sub>2</sub></span>,<br/>
+&nbsp;&nbsp;(<span class="id" title="var">Q<sub>1</sub></span> ===&gt; <span class="id" title="var">Q<sub>2</sub></span>) →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">Q<sub>2</sub></span> ===&gt; <span class="id" title="var">Q<sub>1</sub></span>) →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">Q<sub>1</sub></span> = <span class="id" title="var">Q<sub>2</sub></span>).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+
+<div class="doc">
+<a id="lab108"></a><h2 class="section">Frame Rule for Entailment</h2>
+
+<div class="paragraph"> </div>
+
+ A fundamental property is that the star operator is <i>monotone</i> with respect
+    to entailment, meaning that if <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>1</sub>'</span></span> then
+    <span class="inlinecode">(<span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span>)</span> <span class="inlinecode">==&gt;</span> <span class="inlinecode">(<span class="id" title="var">H<sub>1</sub>'</span></span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span>)</span>. In other words, an arbitrary heap predicate
+    <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span> can be "framed" on both sides of an entailment.
+
+<div class="paragraph"> </div>
+
+    Viewed the other way around, if we have to prove the entailment relation
+    <span class="inlinecode">(<span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span>)</span> <span class="inlinecode">==&gt;</span> <span class="inlinecode">(<span class="id" title="var">H<sub>1</sub>'</span></span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span>)</span>, we can "cancel out" <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span> on both sides. In
+    this view, the monotonicity property is a sort of frame rule for the
+    entailment relation.
+
+<div class="paragraph"> </div>
+
+    Due to commutativity of star, it suffices to state only the left version of
+    the monotonicity property.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">himpl_frame_l</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>1</sub>'</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> ==&gt; <span class="id" title="var">H<sub>1</sub>'</span> →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span>) ==&gt; (<span class="id" title="var">H<sub>1</sub>'</span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span>).<br/>
+</div>
+
+<div class="doc">
+<a id="lab109"></a><h2 class="section">Rules for Proving Entailments</h2>
+
+<div class="paragraph"> </div>
+
+ The rules for introducing and eliminating pure facts and existential
+    quantifiers in entailments are essential. They are presented next.
+<div class="paragraph"> </div>
+
+<a id="lab110"></a><h4 class="section">Exercise: 2 stars, standard, especially useful (himpl_hstar_hpure_r).</h4>
+ Prove the rule <span class="inlinecode"><span class="id" title="var">himpl_hstar_hpure_r</span></span>.
+
+<div class="paragraph"> </div>
+
+    Hint: recall from <span class="inlinecode"><span class="id" title="var">Hprop</span></span> the lemma <span class="inlinecode"><span class="id" title="var">hstar_hpure_l</span></span>, which asserts the
+    equality <span class="inlinecode">(<span class='gray-font'>\</span>[<span class="id" title="var">P</span>]</span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H</span>)</span> <span class="inlinecode"><span class="id" title="var">h</span></span> <span class="inlinecode">=</span> <span class="inlinecode">(<span class="id" title="var">P</span></span> <span class="inlinecode">∧</span> <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode"><span class="id" title="var">h</span>)</span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_hstar_hpure_r</span> : <span class="id" title="keyword">∀</span> (<span class="id" title="var">P</span>:<span class="id" title="keyword">Prop</span>) <span class="id" title="var">H</span> <span class="id" title="var">H'</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">P</span> →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">H'</span>) →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; (<span class='gray-font'>\</span>[<span class="id" title="var">P</span>] <span class='gray-font'>\</span>* <span class="id" title="var">H'</span>).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab111"></a><h4 class="section">Exercise: 2 stars, standard, especially useful (himpl_hstar_hpure_l).</h4>
+ Prove the rule <span class="inlinecode"><span class="id" title="var">himpl_hstar_hpure_l</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_hstar_hpure_l</span> : <span class="id" title="keyword">∀</span> (<span class="id" title="var">P</span>:<span class="id" title="keyword">Prop</span>) (<span class="id" title="var">H</span> <span class="id" title="var">H'</span>:<span class="id" title="var">hprop</span>),<br/>
+&nbsp;&nbsp;(<span class="id" title="var">P</span> → <span class="id" title="var">H</span> ==&gt; <span class="id" title="var">H'</span>) →<br/>
+&nbsp;&nbsp;(<span class='gray-font'>\</span>[<span class="id" title="var">P</span>] <span class='gray-font'>\</span>* <span class="id" title="var">H</span>) ==&gt; <span class="id" title="var">H'</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab112"></a><h4 class="section">Exercise: 2 stars, standard, optional (himpl_hexists_r).</h4>
+ Prove the rule <span class="inlinecode"><span class="id" title="var">himpl_hexists_r</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_hexists_r</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">A</span> (<span class="id" title="var">x</span>:<span class="id" title="var">A</span>) <span class="id" title="var">H</span> <span class="id" title="var">J</span>,<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">J</span> <span class="id" title="var">x</span>) →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; (<span class='gray-font'>\</span><span class="id" title="tactic">∃</span> <span class="id" title="var">x</span>, <span class="id" title="var">J</span> <span class="id" title="var">x</span>).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab113"></a><h4 class="section">Exercise: 2 stars, standard, especially useful (himpl_hexists_l).</h4>
+ Prove the rule <span class="inlinecode"><span class="id" title="var">himpl_hexists_l</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_hexists_l</span> : <span class="id" title="keyword">∀</span> (<span class="id" title="var">A</span>:<span class="id" title="keyword">Type</span>) (<span class="id" title="var">H</span>:<span class="id" title="var">hprop</span>) (<span class="id" title="var">J</span>:<span class="id" title="var">A</span>→<span class="id" title="var">hprop</span>),<br/>
+&nbsp;&nbsp;(<span class="id" title="keyword">∀</span> <span class="id" title="var">x</span>, <span class="id" title="var">J</span> <span class="id" title="var">x</span> ==&gt; <span class="id" title="var">H</span>) →<br/>
+&nbsp;&nbsp;(<span class='gray-font'>\</span><span class="id" title="tactic">∃</span> <span class="id" title="var">x</span>, <span class="id" title="var">J</span> <span class="id" title="var">x</span>) ==&gt; <span class="id" title="var">H</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+
+<div class="doc">
+<a id="lab114"></a><h2 class="section">Extracting Information from Heap Predicates</h2>
+
+<div class="paragraph"> </div>
+
+ For example...
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">hstar_hsingle_same_loc</span> : <span class="id" title="keyword">∀</span> (<span class="id" title="var">p</span>:<span class="id" title="var">loc</span>) (<span class="id" title="var">v<sub>1</sub></span> <span class="id" title="var">v<sub>2</sub></span>:<span class="id" title="var">val</span>),<br/>
+&nbsp;&nbsp;(<span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">v<sub>1</sub></span>) <span class='gray-font'>\</span>* (<span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">v<sub>2</sub></span>) ==&gt; <span class='gray-font'>\</span>[<span class="id" title="var">False</span>].<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="tactic">unfold</span> <span class="id" title="var">hsingle</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h</span> (<span class="id" title="var">h<sub>1</sub></span>&amp;<span class="id" title="var">h<sub>2</sub></span>&amp;<span class="id" title="var">E<sub>1</sub></span>&amp;<span class="id" title="var">E<sub>2</sub></span>&amp;<span class="id" title="var">D</span>&amp;<span class="id" title="var">E</span>). <span class="id" title="var">false</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">subst</span>. <span class="id" title="tactic">eapply</span> <span class="id" title="var">Fmap.disjoint_single_single_same_inv</span>. <span class="id" title="tactic">eapply</span> <span class="id" title="var">D</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+More generally, a heap predicate of the form <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H</span></span> is usually suspicious
+    in Separation Logic. In the simple variant of Separation Logic that we
+    consider in this course, there are only three typical situations where
+    <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H</span></span> makes sense:
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> (1) if <span class="inlinecode"><span class="id" title="var">H</span></span> is the empty heap predicate <span class="inlinecode"><span class='gray-font'>\</span>[]</span>,
+
+</li>
+<li> (2) if <span class="inlinecode"><span class="id" title="var">H</span></span> is a pure heap predicate of the form <span class="inlinecode"><span class='gray-font'>\</span>[<span class="id" title="var">P</span>]</span>, or
+
+</li>
+<li> (3) if <span class="inlinecode"><span class="id" title="var">H</span></span> has the form <span class="inlinecode"><span class='gray-font'>\</span><span class="id" title="tactic">∃</span></span> <span class="inlinecode">(<span class="id" title="var">H<sub>0</sub></span>:<span class="id" title="var">hprop</span>),</span> <span class="inlinecode"><span class="id" title="var">H<sub>0</sub></span></span>, which will be written
+             <span class="inlinecode">\<span class="id" title="var">GC</span></span> in chapter <a href="Affine.html"><span class="inlineref">Affine</span></a>.
+
+</li>
+</ul>
+</div>
+
+<div class="doc">
+<a id="lab115"></a><h3 class="section">Rules for Naming Heaps</h3>
+
+<div class="paragraph"> </div>
+
+ We write <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">h</span></span> as a shorthand for <span class="inlinecode"><span class="id" title="keyword">fun</span></span> <span class="inlinecode"><span class="id" title="var">h'</span></span> <span class="inlinecode">⇒</span> <span class="inlinecode"><span class="id" title="var">h'</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">h</span></span>, that is, the heap
+    predicate that only accepts heaps exactly equal to <span class="inlinecode"><span class="id" title="var">h</span></span>.
+<div class="paragraph"> </div>
+
+<a id="lab116"></a><h4 class="section">Exercise: 3 stars, standard, optional (hexists_named_eq)</h4>
+ Prove that a heap predicate <span class="inlinecode"><span class="id" title="var">H</span></span> is equivalent to
+    <span class="inlinecode"><span class='gray-font'>\</span><span class="id" title="tactic">∃</span></span> <span class="inlinecode"><span class="id" title="var">h</span>,</span> <span class="inlinecode"><span class='gray-font'>\</span>[<span class="id" title="var">H</span></span> <span class="inlinecode"><span class="id" title="var">h</span>]</span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode">(=</span> <span class="inlinecode"><span class="id" title="var">h</span>))</span>.
+
+<div class="paragraph"> </div>
+
+    Hint: In one direction, use <span class="inlinecode"><span class="id" title="var">hexists_intro</span></span> and <span class="inlinecode"><span class="id" title="var">hstar_hpure_l</span></span>. In the
+    other, use the extraction rules <span class="inlinecode"><span class="id" title="var">himpl_hexists_l</span></span> and <span class="inlinecode"><span class="id" title="var">himpl_hstar_hpure_l</span></span>.
+
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">hexists_named_eq</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H</span> = (<span class='gray-font'>\</span><span class="id" title="tactic">∃</span> <span class="id" title="var">h</span>, <span class='gray-font'>\</span>[<span class="id" title="var">H</span> <span class="id" title="var">h</span>] <span class='gray-font'>\</span>* (= <span class="id" title="var">h</span>)).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+
+<div class="doc">
+<a id="lab117"></a><h2 class="section">The <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> Tactic</h2>
+
+<div class="paragraph"> </div>
+
+ To make the <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> tactic available, we import the <span class="inlinecode"><span class="id" title="var">LibSepReference</span></span>, over
+    a scope delimited by the module named <span class="inlinecode"><span class="id" title="var">XsimplTactic</span></span>. When doing so, the
+    Separation Logic operators and entailments refer to the definitions from
+    <span class="inlinecode"><span class="id" title="var">LibSepReference</span></span>. These definitions are essentially the same as those
+    presented in <span class="inlinecode"><span class="id" title="var">Hprop</span></span> and earlier in the present chapter.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Module</span> <span class="id" title="var">XsimplTactic</span>.<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="var">LibSepReference</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab118"></a><h3 class="section"><span class="inlinecode"><span class="id" title="var">xsimpl</span></span> Extracts Pure Facts and Quantifiers in LHS</h3>
+
+<div class="paragraph"> </div>
+
+ The first feature of <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> is its ability to extract the pure facts and
+    existential quantifiers from the left-hand side out into the Coq context.
+
+<div class="paragraph"> </div>
+
+    In the example below, the pure fact <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode">&gt;</span> <span class="inlinecode">0</span> appears in the LHS. After
+    calling <span class="inlinecode"><span class="id" title="var">xsimpl</span></span>, this pure fact is turned into a hypothesis, which may be
+    introduced with a name into the Coq context.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_lhs_hpure</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>3</sub></span> <span class="id" title="var">H<sub>4</sub></span> (<span class="id" title="var">n</span>:<span class="id" title="var">int</span>),<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span>[<span class="id" title="var">n</span> &gt; 0] <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span> ==&gt; <span class="id" title="var">H<sub>4</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="var">xsimpl</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">Hn</span>.<br/>
+<span class="id" title="keyword">Abort</span>.<br/>
+</div>
+
+<div class="doc">
+In case the LHS includes a contradiction, such as the pure fact <span class="inlinecode"><span class="id" title="var">False</span></span>, the
+    goal gets solved immediately by <span class="inlinecode"><span class="id" title="var">xsimpl</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_lhs_hpure</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>3</sub></span> <span class="id" title="var">H<sub>4</sub></span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span>[<span class="id" title="var">False</span>] <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span> ==&gt; <span class="id" title="var">H<sub>4</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="var">xsimpl</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+The <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> tactic also extracts existential quantifiers from the LHS. It
+    turns them into universally quantified variables outside of the entailment
+    relation.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_lhs_hexists</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>3</sub></span> <span class="id" title="var">H<sub>4</sub></span> (<span class="id" title="var">p</span>:<span class="id" title="var">loc</span>),<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span><span class="id" title="tactic">∃</span> (<span class="id" title="var">n</span>:<span class="id" title="var">int</span>), (<span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span>) <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span> ==&gt; <span class="id" title="var">H<sub>4</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="var">xsimpl</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">n</span>.<br/>
+<span class="id" title="keyword">Abort</span>.<br/>
+</div>
+
+<div class="doc">
+A single call to <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> extracts <i>all</i> the pure facts and quantifiers from
+    the LHS.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_lhs_several</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>3</sub></span> <span class="id" title="var">H<sub>4</sub></span> (<span class="id" title="var">p</span> <span class="id" title="var">q</span>:<span class="id" title="var">loc</span>),<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span><span class="id" title="tactic">∃</span> (<span class="id" title="var">n</span>:<span class="id" title="var">int</span>), (<span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span>[<span class="id" title="var">n</span> &gt; 0] <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span>) <span class='gray-font'>\</span>* <span class='gray-font'>\</span>[<span class="id" title="var">p</span> ≠ <span class="id" title="var">q</span>] <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span> ==&gt; <span class="id" title="var">H<sub>4</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="var">xsimpl</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">n</span> <span class="id" title="var">Hn</span> <span class="id" title="var">Hp</span>.<br/>
+<span class="id" title="keyword">Abort</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab119"></a><h3 class="section"><span class="inlinecode"><span class="id" title="var">xsimpl</span></span> Cancels Out Heap Predicates from LHS and RHS</h3>
+
+<div class="paragraph"> </div>
+
+ The second feature of <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> is its ability to cancel out similar heap
+    predicates that occur on both sides of an entailment.
+
+<div class="paragraph"> </div>
+
+    In the example below, <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span> occurs on both sides, so it is canceled out by
+    <span class="inlinecode"><span class="id" title="var">xsimpl</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_cancel_one</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>3</sub></span> <span class="id" title="var">H<sub>4</sub></span> <span class="id" title="var">H<sub>5</sub></span> <span class="id" title="var">H<sub>6</sub></span> <span class="id" title="var">H<sub>7</sub></span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>4</sub></span> ==&gt; <span class="id" title="var">H<sub>5</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>6</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>7</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="var">xsimpl</span>.<br/>
+<span class="id" title="keyword">Abort</span>.<br/>
+</div>
+
+<div class="doc">
+<span class="inlinecode"><span class="id" title="var">xsimpl</span></span> actually cancels out <i>all</i> the heap predicates that it can spot
+    appearing on both sides. In the example below, <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span>, <span class="inlinecode"><span class="id" title="var">H<sub>3</sub></span></span>, and <span class="inlinecode"><span class="id" title="var">H<sub>4</sub></span></span> are
+    canceled out.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_cancel_many</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>3</sub></span> <span class="id" title="var">H<sub>4</sub></span> <span class="id" title="var">H<sub>5</sub></span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>4</sub></span> ==&gt; <span class="id" title="var">H<sub>4</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>5</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="var">xsimpl</span>.<br/>
+<span class="id" title="keyword">Abort</span>.<br/>
+</div>
+
+<div class="doc">
+If all the pieces of heap predicate get canceled out, the remaining proof
+    obligation is <span class="inlinecode"><span class='gray-font'>\</span>[]</span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class='gray-font'>\</span>[]</span>. In this case, <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> automatically solves the
+    goal by invoking the reflexivity of entailment.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_cancel_all</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>3</sub></span> <span class="id" title="var">H<sub>4</sub></span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>4</sub></span> ==&gt; <span class="id" title="var">H<sub>4</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="var">xsimpl</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab120"></a><h3 class="section"><span class="inlinecode"><span class="id" title="var">xsimpl</span></span> Instantiates Pure Facts and Quantifiers in the RHS</h3>
+
+<div class="paragraph"> </div>
+
+ The third feature of <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> is its ability to extract pure facts from the
+    RHS as separate subgoals and to instantiate existential quantifiers from the
+    RHS.
+
+<div class="paragraph"> </div>
+
+    Let us first illustrate how it deals with pure facts. In the example below,
+    the fact <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode">&gt;</span> <span class="inlinecode">0</span> gets spawned in a separated subgoal.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_rhs_hpure</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>3</sub></span> (<span class="id" title="var">n</span>:<span class="id" title="var">int</span>),<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> ==&gt; <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span>[<span class="id" title="var">n</span> &gt; 0] <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="var">xsimpl</span>.<br/>
+<span class="id" title="keyword">Abort</span>.<br/>
+</div>
+
+<div class="doc">
+When it encounters an existential quantifier in the RHS, the <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> tactic
+    introduces a unification variable denoted by a question mark, that is, an
+    "evar", in Coq terminology. Here, <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> turns <span class="inlinecode"><span class='gray-font'>\</span><span class="id" title="tactic">∃</span></span> <span class="inlinecode"><span class="id" title="var">n</span>,</span> <span class="inlinecode">..</span> <span class="inlinecode"><span class="id" title="var">p</span></span> <span class="inlinecode">~~&gt;</span> <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode">..</span>
+    into <span class="inlinecode">..</span> <span class="inlinecode"><span class="id" title="var">p</span></span> <span class="inlinecode">~~&gt;</span> <span class="inlinecode">?<span class="id" title="keyword">Goal</span></span> <span class="inlinecode">..</span>, where <span class="inlinecode">?<span class="id" title="keyword">Goal</span></span> is the evar.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_rhs_hexists</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>3</sub></span> <span class="id" title="var">H<sub>4</sub></span> (<span class="id" title="var">p</span>:<span class="id" title="var">loc</span>),<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> ==&gt; <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span><span class="id" title="tactic">∃</span> (<span class="id" title="var">n</span>:<span class="id" title="var">int</span>), (<span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span>) <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>4</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="var">xsimpl</span>.<br/>
+</div>
+
+<div class="doc">
+The output of the command <span class="inlinecode"><span class="id" title="keyword">Show</span></span> <span class="inlinecode"><span class="id" title="var">Existentials</span></span> shows <span class="inlinecode"><span class="id" title="var">Existential</span></span> <span class="inlinecode">1</span>, named
+    <span class="inlinecode">?<span class="id" title="keyword">Goal</span></span>, of type <span class="inlinecode"><span class="id" title="var">int</span></span>. This "evar" corresponds to the value assigned to the
+    existentially quantified variable <span class="inlinecode"><span class="id" title="var">n</span></span>.
+</div>
+<div class="code">
+<span class="id" title="keyword">Abort</span>.<br/>
+</div>
+
+<div class="doc">
+The "evar" often gets subsequently instantiated as a result of a
+    cancellation step. For example, in the example below, <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> instantiates
+    the existentially quantified variable <span class="inlinecode"><span class="id" title="var">n</span></span> as <span class="inlinecode">?<span class="id" title="keyword">Goal</span></span>, then cancels out
+    <span class="inlinecode"><span class="id" title="var">p</span></span> <span class="inlinecode">~~&gt;</span> <span class="inlinecode">?<span class="id" title="keyword">Goal</span></span> from the LHS against <span class="inlinecode"><span class="id" title="var">p</span></span> <span class="inlinecode">~~&gt;</span> <span class="inlinecode">3</span> on the right-hand-side, thereby
+    unifying <span class="inlinecode">?<span class="id" title="keyword">Goal</span></span> with <span class="inlinecode">3</span>. As a result, the "evar" <span class="inlinecode">?<span class="id" title="keyword">Goal</span></span> is never visible.
+
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_rhs_hexists_unify</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>3</sub></span> <span class="id" title="var">H<sub>4</sub></span> (<span class="id" title="var">p</span>:<span class="id" title="var">loc</span>),<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* (<span class="id" title="var">p</span> ~~&gt; 3) ==&gt; <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span><span class="id" title="tactic">∃</span> (<span class="id" title="var">n</span>:<span class="id" title="var">int</span>), (<span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span>) <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>4</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="var">xsimpl</span>.<br/>
+<span class="id" title="keyword">Abort</span>.<br/>
+</div>
+
+<div class="doc">
+The instantiation of "evars" can only be observed if there is another
+    occurrence of the same variable in the entailment. In the next example,
+    which refines the previous one, observe how the assertion <span class="inlinecode"><span class="id" title="var">n</span></span> <span class="inlinecode">&gt;</span> <span class="inlinecode">0</span> that
+    appears in the LHS gets turned into the proof obligation <span class="inlinecode">3</span> <span class="inlinecode">&gt;</span> <span class="inlinecode">0</span>. This
+    results from <span class="inlinecode"><span class="id" title="var">n</span></span> being unified with <span class="inlinecode">3</span> when <span class="inlinecode"><span class="id" title="var">p</span></span> <span class="inlinecode">~~&gt;</span> <span class="inlinecode"><span class="id" title="var">n</span></span> is cancelled against
+    <span class="inlinecode"><span class="id" title="var">p</span></span> <span class="inlinecode">~~&gt;</span> <span class="inlinecode">3</span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_rhs_hexists_unify_view</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>4</sub></span> (<span class="id" title="var">p</span>:<span class="id" title="var">loc</span>),<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* (<span class="id" title="var">p</span> ~~&gt; 3) ==&gt; <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span><span class="id" title="tactic">∃</span> (<span class="id" title="var">n</span>:<span class="id" title="var">int</span>), (<span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span>[<span class="id" title="var">n</span> &gt; 0]) <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>4</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="var">xsimpl</span>.<br/>
+<span class="id" title="keyword">Abort</span>.<br/>
+</div>
+
+<div class="doc">
+In practice, in most cases, <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> would instantiate existentials on the
+    left-hand side, then discharge what remains of the entailment. Here are two
+    typical examples.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_rhs_exists_solved_1</span> : <span class="id" title="keyword">∀</span> (<span class="id" title="var">p</span>:<span class="id" title="var">loc</span>),<br/>
+&nbsp;&nbsp;<span class="id" title="var">p</span> ~~&gt; 3 ==&gt;<br/>
+&nbsp;&nbsp;<span class='gray-font'>\</span><span class="id" title="tactic">∃</span> (<span class="id" title="var">n</span>:<span class="id" title="var">int</span>), <span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="var">xsimpl</span>. <span class="id" title="keyword">Qed</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xsimpl_demo_rhs_exists_solved_2</span> : <span class="id" title="keyword">∀</span> (<span class="id" title="var">p</span> <span class="id" title="var">q</span>:<span class="id" title="var">loc</span>),<br/>
+&nbsp;&nbsp;<span class="id" title="var">p</span> ~~&gt; 3 <span class='gray-font'>\</span>* <span class="id" title="var">q</span> ~~&gt; 3 ==&gt;<br/>
+&nbsp;&nbsp;<span class='gray-font'>\</span><span class="id" title="tactic">∃</span> (<span class="id" title="var">n</span>:<span class="id" title="var">int</span>), <span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span> <span class='gray-font'>\</span>* <span class="id" title="var">q</span> ~~&gt; <span class="id" title="var">n</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="var">xsimpl</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab121"></a><h3 class="section"><span class="inlinecode"><span class="id" title="var">xsimpl</span></span> on Entailments Between Postconditions</h3>
+
+<div class="paragraph"> </div>
+
+ The tactic <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> also applies on goals of the form <span class="inlinecode"><span class="id" title="var">Q<sub>1</sub></span></span> <span class="inlinecode">===&gt;</span> <span class="inlinecode"><span class="id" title="var">Q<sub>2</sub></span></span>.
+
+<div class="paragraph"> </div>
+
+    For such goals, it unfolds the definition of <span class="inlinecode">===&gt;</span> to reveal an entailment
+    of the form <span class="inlinecode">==&gt;</span>, then invokes the <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> tactic.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">qimpl_example_1</span> : <span class="id" title="keyword">∀</span> (<span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">Q<sub>2</sub></span>:<span class="id" title="var">val</span>→<span class="id" title="var">hprop</span>) (<span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>3</sub></span>:<span class="id" title="var">hprop</span>),<br/>
+&nbsp;&nbsp;<span class="id" title="var">Q<sub>1</sub></span> <span class='gray-font'>\</span>*+ <span class="id" title="var">H<sub>2</sub></span> ===&gt; <span class="id" title="var">Q<sub>2</sub></span> <span class='gray-font'>\</span>*+ <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>*+ <span class="id" title="var">H<sub>3</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="var">xsimpl</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">r</span>. <span class="id" title="keyword">Abort</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab122"></a><h3 class="section">Example: Entailment Proofs using <span class="inlinecode"><span class="id" title="var">xpull</span></span> and <span class="inlinecode"><span class="id" title="var">xsimpl</span></span></h3>
+
+<div class="paragraph"> </div>
+
+ The <span class="inlinecode"><span class="id" title="var">xpull</span></span> tactic is a restricted version of <span class="inlinecode"><span class="id" title="var">xsimpl</span></span>: it operates on the
+    left-hand side of the entailment, but leaves the right-hand side untouched.
+    In other words, <span class="inlinecode"><span class="id" title="var">xpull</span></span> performs only the first half of the work that
+    <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> would do.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xpull_example_1</span> : <span class="id" title="keyword">∀</span> (<span class="id" title="var">p</span>:<span class="id" title="var">loc</span>),<br/>
+&nbsp;&nbsp;<span class='gray-font'>\</span><span class="id" title="tactic">∃</span> (<span class="id" title="var">n</span>:<span class="id" title="var">int</span>), <span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span> ==&gt;<br/>
+&nbsp;&nbsp;<span class='gray-font'>\</span><span class="id" title="tactic">∃</span> (<span class="id" title="var">m</span>:<span class="id" title="var">int</span>), <span class="id" title="var">p</span> ~~&gt; (<span class="id" title="var">m</span> + 1).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="var">xpull</span>.<br/>
+<span class="id" title="keyword">Abort</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xpull_example_2</span> : <span class="id" title="keyword">∀</span> (<span class="id" title="var">H</span>:<span class="id" title="var">hprop</span>),<br/>
+&nbsp;&nbsp;<span class='gray-font'>\</span>[<span class="id" title="var">False</span>] ==&gt; <span class="id" title="var">H</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="var">xpull</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+The next example illustrates an interesting situation where <span class="inlinecode"><span class="id" title="var">xpull</span></span> is
+    required because a plain call to <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> leads to an awkward goal. This
+    examples involves a nontrivial instantiation of an existential quantifier on
+    the right-hand side of the entailment. However, we cannot provide an
+    explicit hint to <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> before extracting an existential quantifier that
+    appears on the left-hand side of the entailment. Here is the example.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xpull_example_3</span> : <span class="id" title="keyword">∀</span> (<span class="id" title="var">p</span>:<span class="id" title="var">loc</span>),<br/>
+&nbsp;&nbsp;(<span class='gray-font'>\</span><span class="id" title="tactic">∃</span> (<span class="id" title="var">n</span>:<span class="id" title="var">int</span>), <span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span>) ==&gt;<br/>
+&nbsp;&nbsp;(<span class='gray-font'>\</span><span class="id" title="tactic">∃</span> (<span class="id" title="var">m</span>:<span class="id" title="var">int</span>), <span class="id" title="var">p</span> ~~&gt; (<span class="id" title="var">m</span> + 1)).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;xsimpl.&nbsp;*)</span><br/>
+</div>
+
+<div class="doc">
+Invoking <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> here leaves the goal <span class="inlinecode"><span class="id" title="keyword">∀</span></span> <span class="inlinecode"><span class="id" title="var">x</span>,</span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">=</span> <span class="inlinecode">?<span class="id" title="keyword">Goal</span></span> <span class="inlinecode">+</span> <span class="inlinecode">1</span>. This
+    statement is technically provable, because <span class="inlinecode">?<span class="id" title="keyword">Goal</span></span> can be instantiated with
+    <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">-</span> <span class="inlinecode">1</span>. Yet, discharging such a proof obligation, which features a Coq
+    meta-variable <span class="inlinecode">?<span class="id" title="keyword">Goal</span></span> that depends on a bound variable <span class="inlinecode"><span class="id" title="var">x</span></span> is rather awkward
+    and impractical.  The proper route to solving this kind of entailment is to first extract the
+    <span class="inlinecode"><span class='gray-font'>\</span><span class="id" title="tactic">∃</span></span> <span class="inlinecode"><span class="id" title="var">n</span></span> into the context, then use <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> <span class="inlinecode">(<span class="id" title="var">n</span>-1)</span> to provide as hint to
+    <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> that <span class="inlinecode"><span class="id" title="var">m</span></span> should be instantiated with <span class="inlinecode"><span class="id" title="var">n</span>-1</span>.
+</div>
+<div class="code">
+&nbsp;&nbsp;<span class="id" title="var">xpull</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">n</span>. <span class="id" title="var">xsimpl</span> (<span class="id" title="var">n</span>-1). <span class="id" title="var">math</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab123"></a><h2 class="section">The <span class="inlinecode"><span class="id" title="var">xchange</span></span> Tactic</h2>
+
+<div class="paragraph"> </div>
+
+ The tactic <span class="inlinecode"><span class="id" title="var">xchange</span></span> is to entailment what <span class="inlinecode"><span class="id" title="tactic">rewrite</span></span> is to equality.
+
+<div class="paragraph"> </div>
+
+    Assume an entailment goal of the form <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H<sub>3</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>4</sub></span></span>. Assume an
+    entailment assumption <span class="inlinecode"><span class="id" title="var">M</span></span>, say <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub>'</span></span>. Then <span class="inlinecode"><span class="id" title="var">xchange</span></span> <span class="inlinecode"><span class="id" title="var">M</span></span> turns the goal
+    into <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub>'</span></span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H<sub>3</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>4</sub></span></span>, effectively replacing <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span> with <span class="inlinecode"><span class="id" title="var">H<sub>2</sub>'</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xchange_demo_base</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>2</sub>'</span> <span class="id" title="var">H<sub>3</sub></span> <span class="id" title="var">H<sub>4</sub></span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>2</sub></span> ==&gt; <span class="id" title="var">H<sub>2</sub>'</span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span> ==&gt; <span class="id" title="var">H<sub>4</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">introv</span> <span class="id" title="var">M</span>. <span class="id" title="var">xchange</span> <span class="id" title="var">M</span>.<br/>
+<span class="id" title="keyword">Abort</span>.<br/>
+</div>
+
+<div class="doc">
+The <span class="inlinecode"><span class="id" title="var">xchange</span></span> tactic can also take an equality as an argument; <span class="inlinecode"><span class="id" title="var">xchange</span></span> <span class="inlinecode"><span class="id" title="var">M</span></span>
+    exploits the left-to-right direction of an equality <span class="inlinecode"><span class="id" title="var">M</span></span>, whereas
+    <span class="inlinecode"><span class="id" title="var">xchange</span></span> <span class="inlinecode">&lt;-</span> <span class="inlinecode"><span class="id" title="var">M</span></span> exploits the right-to-left direction.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xchange_demo_eq</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>3</sub></span> <span class="id" title="var">H<sub>4</sub></span> <span class="id" title="var">H<sub>5</sub></span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span> = <span class="id" title="var">H<sub>5</sub></span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>3</sub></span> ==&gt; <span class="id" title="var">H<sub>4</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">introv</span> <span class="id" title="var">M</span>. <span class="id" title="var">xchange</span> <span class="id" title="var">M</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">xchange</span> &lt;- <span class="id" title="var">M</span>.<br/>
+<span class="id" title="keyword">Abort</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab124"></a><h2 class="section">Identifying True and False Entailments</h2>
+
+<div class="paragraph"> </div>
+
+ Quiz: For each entailment below, indicate (without a Coq proof) whether it
+    is true or false. Solutions appear further on.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Module</span> <span class="id" title="var">EntailmentQuiz</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Implicit</span> <span class="id" title="keyword">Types</span> <span class="id" title="var">p</span> <span class="id" title="var">q</span> : <span class="id" title="var">loc</span>.<br/>
+<span class="id" title="keyword">Implicit</span> <span class="id" title="keyword">Types</span> <span class="id" title="var">n</span> <span class="id" title="var">m</span> : <span class="id" title="var">int</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">case_study_1</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span> <span class="id" title="var">q</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">p</span> ~~&gt; 3 <span class='gray-font'>\</span>* <span class="id" title="var">q</span> ~~&gt; 4<br/>
+&nbsp;&nbsp;==&gt; <span class="id" title="var">q</span> ~~&gt; 4 <span class='gray-font'>\</span>* <span class="id" title="var">p</span> ~~&gt; 3.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">case_study_2</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span> <span class="id" title="var">q</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">p</span> ~~&gt; 3<br/>
+&nbsp;&nbsp;==&gt; <span class="id" title="var">q</span> ~~&gt; 4 <span class='gray-font'>\</span>* <span class="id" title="var">p</span> ~~&gt; 3.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">case_study_3</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span> <span class="id" title="var">q</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">q</span> ~~&gt; 4 <span class='gray-font'>\</span>* <span class="id" title="var">p</span> ~~&gt; 3<br/>
+&nbsp;&nbsp;==&gt; <span class="id" title="var">p</span> ~~&gt; 3.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">case_study_4</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span> <span class="id" title="var">q</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class='gray-font'>\</span>[<span class="id" title="var">False</span>] <span class='gray-font'>\</span>* <span class="id" title="var">p</span> ~~&gt; 3<br/>
+&nbsp;&nbsp;==&gt; <span class="id" title="var">p</span> ~~&gt; 4 <span class='gray-font'>\</span>* <span class="id" title="var">q</span> ~~&gt; 4.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">case_study_5</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span> <span class="id" title="var">q</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">p</span> ~~&gt; 3 <span class='gray-font'>\</span>* <span class="id" title="var">q</span> ~~&gt; 4<br/>
+&nbsp;&nbsp;==&gt; <span class='gray-font'>\</span>[<span class="id" title="var">False</span>].<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">case_study_6</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">p</span> ~~&gt; 3 <span class='gray-font'>\</span>* <span class="id" title="var">p</span> ~~&gt; 4<br/>
+&nbsp;&nbsp;==&gt; <span class='gray-font'>\</span>[<span class="id" title="var">False</span>].<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">case_study_7</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">p</span> ~~&gt; 3 <span class='gray-font'>\</span>* <span class="id" title="var">p</span> ~~&gt; 3<br/>
+&nbsp;&nbsp;==&gt; <span class='gray-font'>\</span>[<span class="id" title="var">False</span>].<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">case_study_8</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">p</span> ~~&gt; 3<br/>
+&nbsp;&nbsp;==&gt; <span class='gray-font'>\</span><span class="id" title="tactic">∃</span> <span class="id" title="var">n</span>, <span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">case_study_9</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">∃</span> <span class="id" title="var">n</span>, <span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span><br/>
+&nbsp;&nbsp;==&gt; <span class="id" title="var">p</span> ~~&gt; 3.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">case_study_10</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class='gray-font'>\</span><span class="id" title="tactic">∃</span> <span class="id" title="var">n</span>, <span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span>[<span class="id" title="var">n</span> &gt; 0]<br/>
+&nbsp;&nbsp;==&gt; <span class='gray-font'>\</span><span class="id" title="tactic">∃</span> <span class="id" title="var">n</span>, <span class='gray-font'>\</span>[<span class="id" title="var">n</span> &gt; 1] <span class='gray-font'>\</span>* <span class="id" title="var">p</span> ~~&gt; (<span class="id" title="var">n</span>-1).<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">case_study_11</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span> <span class="id" title="var">q</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">p</span> ~~&gt; 3 <span class='gray-font'>\</span>* <span class="id" title="var">q</span> ~~&gt; 3<br/>
+&nbsp;&nbsp;==&gt; <span class='gray-font'>\</span><span class="id" title="tactic">∃</span> <span class="id" title="var">n</span>, <span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span> <span class='gray-font'>\</span>* <span class="id" title="var">q</span> ~~&gt; <span class="id" title="var">n</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">case_study_12</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span> <span class="id" title="var">n</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span>[<span class="id" title="var">n</span> &gt; 0] <span class='gray-font'>\</span>* <span class='gray-font'>\</span>[<span class="id" title="var">n</span> &lt; 0]<br/>
+&nbsp;&nbsp;==&gt; <span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span> <span class='gray-font'>\</span>* <span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">End</span> <span class="id" title="var">EntailmentQuiz</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab125"></a><h1 class="section">More Details</h1>
+
+</div>
+
+<div class="doc">
+<a id="lab126"></a><h2 class="section">Proving Entailments by Hand</h2>
+
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Module</span> <span class="id" title="var">EntailmentProofs</span>.<br/>
+<span class="id" title="keyword">Implicit</span> <span class="id" title="keyword">Types</span> <span class="id" title="var">p</span> : <span class="id" title="var">loc</span>.<br/>
+<span class="id" title="keyword">Implicit</span> <span class="id" title="keyword">Types</span> <span class="id" title="var">n</span> : <span class="id" title="var">int</span>.<br/>
+</div>
+
+<div class="doc">
+Proving an entailment by hand is generally a tedious task. This is why most
+    frameworks based on Separation Logic include an automated tactic for
+    simplifying entailments. In this course, the relevant tactic is named
+    <span class="inlinecode"><span class="id" title="var">xsimpl</span></span>. In order to fully appreciate what a simplification tactic provides
+    and better understand how it works internally, it is very useful to complete
+    a few entailment proofs by hand.
+<div class="paragraph"> </div>
+
+<a id="lab127"></a><h4 class="section">Exercise: 3 stars, standard, optional (himpl_example_1)</h4>
+ Prove the example entailment below. Hint: exploit <span class="inlinecode"><span class="id" title="var">hstar_comm</span></span>,
+    <span class="inlinecode"><span class="id" title="var">hstar_assoc</span></span>, or <span class="inlinecode"><span class="id" title="var">hstar_comm_assoc</span></span> which combines the two, and exploit
+    <span class="inlinecode"><span class="id" title="var">himpl_frame_l</span></span> or <span class="inlinecode"><span class="id" title="var">himpl_frame_r</span></span> to cancel out matching pieces.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_example_1</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p<sub>1</sub></span> <span class="id" title="var">p<sub>2</sub></span> <span class="id" title="var">p<sub>3</sub></span> <span class="id" title="var">p<sub>4</sub></span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">p<sub>1</sub></span> ~~&gt; 6 <span class='gray-font'>\</span>* <span class="id" title="var">p<sub>2</sub></span> ~~&gt; 7 <span class='gray-font'>\</span>* <span class="id" title="var">p<sub>3</sub></span> ~~&gt; 8 <span class='gray-font'>\</span>* <span class="id" title="var">p<sub>4</sub></span> ~~&gt; 9<br/>
+&nbsp;&nbsp;==&gt; <span class="id" title="var">p<sub>4</sub></span> ~~&gt; 9 <span class='gray-font'>\</span>* <span class="id" title="var">p<sub>3</sub></span> ~~&gt; 8 <span class='gray-font'>\</span>* <span class="id" title="var">p<sub>2</sub></span> ~~&gt; 7 <span class='gray-font'>\</span>* <span class="id" title="var">p<sub>1</sub></span> ~~&gt; 6.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab128"></a><h4 class="section">Exercise: 2 stars, standard, optional (himpl_example_2)</h4>
+ Prove the example entailment below. Hint: use <span class="inlinecode"><span class="id" title="var">himpl_hstar_hpure_l</span></span> to
+    extract pure facts, once they appear at the head of the left-hand side of
+    the entailment. For arithmetic inequalities, use the <span class="inlinecode"><span class="id" title="var">math</span></span> tactic.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_example_2</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p<sub>1</sub></span> <span class="id" title="var">p<sub>2</sub></span> <span class="id" title="var">p<sub>3</sub></span> <span class="id" title="var">n</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">p<sub>1</sub></span> ~~&gt; 6 <span class='gray-font'>\</span>* <span class='gray-font'>\</span>[<span class="id" title="var">n</span> &gt; 0] <span class='gray-font'>\</span>* <span class="id" title="var">p<sub>2</sub></span> ~~&gt; 7 <span class='gray-font'>\</span>* <span class='gray-font'>\</span>[<span class="id" title="var">n</span> &lt; 0]<br/>
+&nbsp;&nbsp;==&gt; <span class="id" title="var">p<sub>3</sub></span> ~~&gt; 8.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab129"></a><h4 class="section">Exercise: 2 stars, standard, optional (himpl_example_3)</h4>
+ Prove the example entailment below. Hint: use <span class="inlinecode"><span class="id" title="var">himpl_hexists_r</span></span>,
+    <span class="inlinecode"><span class="id" title="var">himpl_hexists_l</span></span>, <span class="inlinecode"><span class="id" title="var">himpl_hstar_hpure_l</span></span> and/or <span class="inlinecode"><span class="id" title="var">himpl_hstar_hpure_r</span></span> to
+    deal with pure facts and quantifiers. You may find the TLC tactic
+    <span class="inlinecode"><span class="id" title="var">math_rewrite</span></span> <span class="inlinecode">(<span class="id" title="var">n</span>+1-1</span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">n</span>)</span> helpful here.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_example_3</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">p</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class='gray-font'>\</span><span class="id" title="tactic">∃</span> <span class="id" title="var">n</span>, <span class="id" title="var">p</span> ~~&gt; <span class="id" title="var">n</span> <span class='gray-font'>\</span>* <span class='gray-font'>\</span>[<span class="id" title="var">n</span> &gt; 0]<br/>
+&nbsp;&nbsp;==&gt; <span class='gray-font'>\</span><span class="id" title="tactic">∃</span> <span class="id" title="var">n</span>, <span class='gray-font'>\</span>[<span class="id" title="var">n</span> &gt; 1] <span class='gray-font'>\</span>* <span class="id" title="var">p</span> ~~&gt; (<span class="id" title="var">n</span>-1).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="code">
+
+<span class="id" title="keyword">End</span> <span class="id" title="var">EntailmentProofs</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab130"></a><h2 class="section">Inside the <span class="inlinecode"><span class="id" title="var">xchange</span></span> Tactic</h2>
+
+<div class="paragraph"> </div>
+
+ How does the <span class="inlinecode"><span class="id" title="var">xchange</span></span> tactic work? Consider a goal of the form <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H'</span></span>
+    and assume <span class="inlinecode"><span class="id" title="var">xchange</span></span> is invoked with an hypothesis of type <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>1</sub>'</span></span> as
+    argument. It attempts to decompose <span class="inlinecode"><span class="id" title="var">H</span></span> as the star of <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> and the rest of
+    <span class="inlinecode"><span class="id" title="var">H</span></span>, call it <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span>. If it succeeds, then the goal <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H'</span></span> can be rewritten
+    as <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H'</span></span>. To exploit the hypothesis <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>1</sub>'</span></span>, the tactic
+    should replace the goal with the entailment <span class="inlinecode"><span class="id" title="var">H<sub>1</sub>'</span></span> <span class="inlinecode"><span class='gray-font'>\</span>*</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H'</span></span>. The lemma
+    below mimics this piece of reasoning.
+<div class="paragraph"> </div>
+
+<a id="lab131"></a><h4 class="section">Exercise: 2 stars, standard, especially useful (xchange_lemma)</h4>
+ Prove the following lemma without using <span class="inlinecode"><span class="id" title="var">xchange</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">xchange_lemma</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>1</sub>'</span> <span class="id" title="var">H</span> <span class="id" title="var">H'</span> <span class="id" title="var">H<sub>2</sub></span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> ==&gt; <span class="id" title="var">H<sub>1</sub>'</span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub>'</span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span> ==&gt; <span class="id" title="var">H'</span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">H'</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="code">
+
+<span class="id" title="keyword">End</span> <span class="id" title="var">XsimplTactic</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab132"></a><h1 class="section">Optional Material</h1>
+
+</div>
+
+<div class="doc">
+<a id="lab133"></a><h2 class="section">Proofs of Rules for Entailment</h2>
+
+<div class="paragraph"> </div>
+
+ We next show the details of the proofs establishing some of the fundamental
+    properties of Separation Logic operators. All these results must be proved
+    without help of <span class="inlinecode"><span class="id" title="var">xsimpl</span></span>, because the implementation of <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> itself
+    depends on these properties.
+
+<div class="paragraph"> </div>
+
+    We begin with the frame property, which is the simplest to prove.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Module</span> <span class="id" title="var">EntailmentRulesProofs</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab134"></a><h4 class="section">Exercise: 1 star, standard, especially useful (himpl_frame_l)</h4>
+ Prove the frame property for entailment. Hint: unfold the definition of
+    <span class="inlinecode"><span class="id" title="var">hstar</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_frame_l</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>1</sub>'</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> ==&gt; <span class="id" title="var">H<sub>1</sub>'</span> →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span>) ==&gt; (<span class="id" title="var">H<sub>1</sub>'</span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span>).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+ The lemma <span class="inlinecode"><span class="id" title="var">himpl_frame_l</span></span> admits two useful corollaries, presented next.
+<div class="paragraph"> </div>
+
+<a id="lab135"></a><h4 class="section">Exercise: 1 star, standard, especially useful (himpl_frame_r)</h4>
+ Prove <span class="inlinecode"><span class="id" title="var">himpl_frame_r</span></span>, which is the symmetric of <span class="inlinecode"><span class="id" title="var">himpl_frame_l</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_frame_r</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>2</sub>'</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>2</sub></span> ==&gt; <span class="id" title="var">H<sub>2</sub>'</span> →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span>) ==&gt; (<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub>'</span>).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab136"></a><h4 class="section">Exercise: 1 star, standard, especially useful (himpl_frame_lr)</h4>
+ The monotonicity property of the star operator w.r.t. entailment can also be
+    stated in a symmetric fashion, as shown next. Prove this result. Hint:
+    exploit the transitivity of entailment (<span class="inlinecode"><span class="id" title="var">himpl_trans</span></span>) and the asymmetric
+    monotonicity results from the two prior exercises.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">himpl_frame_lr</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>1</sub>'</span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">H<sub>2</sub>'</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> ==&gt; <span class="id" title="var">H<sub>1</sub>'</span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>2</sub></span> ==&gt; <span class="id" title="var">H<sub>2</sub>'</span> →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub></span>) ==&gt; (<span class="id" title="var">H<sub>1</sub>'</span> <span class='gray-font'>\</span>* <span class="id" title="var">H<sub>2</sub>'</span>).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="code">
+
+<span class="id" title="keyword">End</span> <span class="id" title="var">EntailmentRulesProofs</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab137"></a><h2 class="section">Historical Notes</h2>
+
+</div>
+</div>
+
+<div id="footer">
+<hr/><a href="coqindex.html">Index</a><hr/>This page has been generated by <a href="http://coq.inria.fr/">coqdoc</a>
+</div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link href="../../common/css/sf.css" rel="stylesheet" type="text/css" />
+<title>Multiset: Insertion Sort Verified With Multisets</title>
+<link href="../../common/jquery-ui/jquery-ui.css" rel="stylesheet">
+<script src="../../common/jquery-ui/external/jquery/jquery.js"></script>
+<script src="../../common/jquery-ui/jquery-ui.js"></script>
+<script src="../../common/toggleproofs.js"></script>
+<link href="../../common/css/vfa.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../common/slides.js"></script>
+<link href="../../common/css/slides.css" rel="stylesheet" type="text/css"/>
+<script src="../../common/jscoq.js" type="module"></script>
+<script src="/jscoq/node_modules/jscoq/dist/frontend/index.js" type="module"></script>
+<link href="../../common/css/jscoq.css" rel="stylesheet" type="text/css" />
+<link href="/jscoq/node_modules/jscoq/dist/frontend/index.css" rel="stylesheet" type="text/css" />
+<link rel="icon" href="/jscoq/node_modules/jscoq/frontend/classic/images/favicon.png">
+</head>
+
+<body>
+
+<div id="page">
+
+<div id="header">
+<div id='logoinheader'><a href='https://softwarefoundations.cis.upenn.edu'>
+<img src='../../common/media/image/sf_logo_sm.png' alt='Software Foundations Logo'></a></div>
+<div class='booktitleinheader'><a href='index.html'>Volume 3: Verified Functional Algorithms</a></div>
+<ul id='menu'>
+   <li class='section_name'><a href='toc.html'>Table of Contents</a></li>
+   <li class='section_name'><a href='coqindex.html'>Index</a></li>
+   <li class='section_name'><a href='deps.html'>Roadmap</a></li>
+</ul>
+</div>
+
+<div id="main">
+
+<h1 class="libtitle">Multiset<span class="subtitle">Insertion Sort Verified With Multisets</span></h1>
+
+
+<div class="doc">
+
+<div class="paragraph"> </div>
+
+ We previously used permutations to specify sorting. We
+    could also use <i>multisets</i>, which are like sets but allow
+    <i>multiplicity</i> of elements.
+<div class="paragraph"> </div>
+
+ For example:
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> <span class="inlinecode">{1,</span> <span class="inlinecode">2}</span> is a set, and is the same as set <span class="inlinecode">{2,</span> <span class="inlinecode">1}</span>.
+
+<div class="paragraph"> </div>
+
+
+</li>
+<li> <span class="inlinecode">[1;</span> <span class="inlinecode">1;</span> <span class="inlinecode">2]</span> is a list, and is different than list <span class="inlinecode">[2;</span> <span class="inlinecode">1;</span> <span class="inlinecode">1]</span>.
+
+<div class="paragraph"> </div>
+
+
+</li>
+<li> <span class="inlinecode">{1,</span> <span class="inlinecode">1,</span> <span class="inlinecode">2}</span> is a multiset and the same as multiset <span class="inlinecode">{2,</span> <span class="inlinecode">1,</span> <span class="inlinecode">1}</span>.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+    In this chapter we'll explore using multisets to specify
+    sortedness.
+</div>
+<div class="code">
+
+<div class="HIDEFROMHTML">
+<span class="id" title="keyword">From</span> <span class="id" title="var">Coq</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="var">Strings.String</span>. <span class="comment">(*&nbsp;for&nbsp;manual&nbsp;grading&nbsp;*)</span><br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Coq</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="var">FunctionalExtensionality</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">VFA</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="var">Perm</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">VFA</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <span class="id" title="keyword">Sort</span>.<br/>
+</div> <!-- /HIDEFROMHTML -->
+</div>
+
+<div class="doc">
+<a id="lab35"></a><h1 class="section">Multisets</h1>
+
+<div class="paragraph"> </div>
+
+ A multiset maps a value to its multiplicity.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">value</span> := <span class="id" title="var">nat</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">multiset</span> := <span class="id" title="var">value</span> → <span class="id" title="var">nat</span>.<br/>
+</div>
+
+<div class="doc">
+The <span class="inlinecode"><span class="id" title="var">empty</span></span> multiset has multiplicity <span class="inlinecode">0</span> for every value.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">empty</span> : <span class="id" title="var">multiset</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">fun</span> <span class="id" title="var">x</span> ⇒ 0.<br/>
+</div>
+
+<div class="doc">
+Multiset <span class="inlinecode"><span class="id" title="var">singleton</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> contains only <span class="inlinecode"><span class="id" title="var">v</span></span>, and exactly once.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">singleton</span> (<span class="id" title="var">v</span>: <span class="id" title="var">value</span>) : <span class="id" title="var">multiset</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">fun</span> <span class="id" title="var">x</span> ⇒ <span class="id" title="keyword">if</span> <span class="id" title="var">x</span> =? <span class="id" title="var">v</span> <span class="id" title="keyword">then</span> 1 <span class="id" title="keyword">else</span> 0.<br/>
+</div>
+
+<div class="doc">
+The union of two multisets is their <i>pointwise</i> sum.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">union</span> (<span class="id" title="var">a</span> <span class="id" title="var">b</span> : <span class="id" title="var">multiset</span>) : <span class="id" title="var">multiset</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">fun</span> <span class="id" title="var">x</span> ⇒ <span class="id" title="var">a</span> <span class="id" title="var">x</span> + <span class="id" title="var">b</span> <span class="id" title="var">x</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab36"></a><h1 class="section">Specification of Sorting</h1>
+
+<div class="paragraph"> </div>
+
+ The <i>contents</i> of a list are the elements it contains, without
+    any notion of order. Function <span class="inlinecode"><span class="id" title="var">contents</span></span> extracts the contents
+    of a list as a multiset.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Fixpoint</span> <span class="id" title="var">contents</span> (<span class="id" title="var">al</span>: <span class="id" title="var">list</span> <span class="id" title="var">value</span>) : <span class="id" title="var">multiset</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <span class="id" title="var">al</span> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| [] ⇒ <span class="id" title="var">empty</span><br/>
+&nbsp;&nbsp;| <span class="id" title="var">a</span> :: <span class="id" title="var">bl</span> ⇒ <span class="id" title="var">union</span> (<span class="id" title="var">singleton</span> <span class="id" title="var">a</span>) (<span class="id" title="var">contents</span> <span class="id" title="var">bl</span>)<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Example</span> <span class="id" title="var">sort_pi_same_contents</span>:<br/>
+&nbsp;&nbsp;<span class="id" title="var">contents</span> (<span class="id" title="var">sort</span> [3;1;4;1;5;9;2;6;5;3;5]) = <span class="id" title="var">contents</span> [3;1;4;1;5;9;2;6;5;3;5].<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">extensionality</span> <span class="id" title="var">x</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">repeat</span> (<span class="id" title="tactic">destruct</span> <span class="id" title="var">x</span>; <span class="id" title="tactic">try</span> <span class="id" title="tactic">reflexivity</span>).<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;Why&nbsp;does&nbsp;this&nbsp;work?&nbsp;Try&nbsp;it&nbsp;step&nbsp;by&nbsp;step,&nbsp;without&nbsp;<span class="inlinecode"><span class="id" title="tactic">repeat</span></span>.&nbsp;*)</span><br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab37"></a><h3 class="section"> </h3>
+
+<div class="paragraph"> </div>
+
+ A sorting algorithm must preserve contents and totally order the
+    list.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">is_a_sorting_algorithm'</span> (<span class="id" title="var">f</span>: <span class="id" title="var">list</span> <span class="id" title="var">nat</span> → <span class="id" title="var">list</span> <span class="id" title="var">nat</span>) := <span class="id" title="keyword">∀</span> <span class="id" title="var">al</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">contents</span> <span class="id" title="var">al</span> = <span class="id" title="var">contents</span> (<span class="id" title="var">f</span> <span class="id" title="var">al</span>) ∧ <span class="id" title="var">sorted</span> (<span class="id" title="var">f</span> <span class="id" title="var">al</span>).<br/>
+</div>
+
+<div class="doc">
+That definition is similar to <span class="inlinecode"><span class="id" title="var">is_a_sorting_algorithm</span></span> from <a href="Sort.html"><span class="inlineref">Sort</span></a>,
+    except that we're now using <span class="inlinecode"><span class="id" title="var">contents</span></span> instead of <span class="inlinecode"><span class="id" title="var">Permutation</span></span>.
+<div class="paragraph"> </div>
+
+<a id="lab38"></a><h1 class="section">Verification of Insertion Sort</h1>
+
+<div class="paragraph"> </div>
+
+ The exercises will take you through a verification of
+    insertion sort, culminating in:
+<div class="paragraph"> </div>
+
+<a id="lab39"></a><h4 class="section">Exercise: 1 star, standard (insertion_sort_correct)</h4>
+
+<div class="paragraph"> </div>
+
+ Finish the proof of correctness!
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Theorem</span> <span class="id" title="var">insertion_sort_correct</span> :<br/>
+&nbsp;&nbsp;<span class="id" title="var">is_a_sorting_algorithm'</span> <span class="id" title="var">sort</span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+<a id="lab40"></a><h1 class="section">Equivalence of Permutation and Multiset Specifications</h1>
+
+<div class="paragraph"> </div>
+
+<a id="lab41"></a><h4 class="section">Exercise: 1 star, standard (same_contents_iff_perm)</h4>
+
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Theorem</span> <span class="id" title="var">same_contents_iff_perm</span>: <span class="id" title="keyword">∀</span> <span class="id" title="var">al</span> <span class="id" title="var">bl</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">contents</span> <span class="id" title="var">al</span> = <span class="id" title="var">contents</span> <span class="id" title="var">bl</span> ↔ <span class="id" title="var">Permutation</span> <span class="id" title="var">al</span> <span class="id" title="var">bl</span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+ Therefore the two specifications are equivalent.
+<div class="paragraph"> </div>
+
+<a id="lab42"></a><h4 class="section">Exercise: 2 stars, standard (sort_specifications_equivalent)</h4>
+
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Theorem</span> <span class="id" title="var">sort_specifications_equivalent</span>: <span class="id" title="keyword">∀</span> <span class="id" title="var">sort</span>,<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">is_a_sorting_algorithm</span> <span class="id" title="var">sort</span> ↔ <span class="id" title="var">is_a_sorting_algorithm'</span> <span class="id" title="var">sort</span>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+<div class="doc">
+<div class="paragraph"> </div>
+
+ That means we can verify sorting algorithms using either
+    permutations or multisets, whichever we find more convenient.
+</div>
+</div>
+
+<div id="footer">
+<hr/><a href="coqindex.html">Index</a><hr/>This page has been generated by <a href="http://coq.inria.fr/">coqdoc</a>
+</div>
+
+</div>
+
+</body>
+</html>

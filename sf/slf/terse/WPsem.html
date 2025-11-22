@@ -1,0 +1,694 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link href="../../common/css/sf.css" rel="stylesheet" type="text/css" />
+<title>WPsem: Semantics of Weakest Preconditions</title>
+<link href="../../common/jquery-ui/jquery-ui.css" rel="stylesheet">
+<script src="../../common/jquery-ui/external/jquery/jquery.js"></script>
+<script src="../../common/jquery-ui/jquery-ui.js"></script>
+<script src="../../common/toggleproofs.js"></script>
+<link href="../../common/css/slf.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../common/slides.js"></script>
+<link href="../../common/css/slides.css" rel="stylesheet" type="text/css"/>
+<script src="../../common/jscoq.js" type="module"></script>
+<script src="/jscoq/node_modules/jscoq/dist/frontend/index.js" type="module"></script>
+<link href="../../common/css/jscoq.css" rel="stylesheet" type="text/css" />
+<link href="/jscoq/node_modules/jscoq/dist/frontend/index.css" rel="stylesheet" type="text/css" />
+<link rel="icon" href="/jscoq/node_modules/jscoq/frontend/classic/images/favicon.png">
+</head>
+
+<body>
+
+<div id="page">
+
+<div id="header">
+<div id='logoinheader'><a href='https://softwarefoundations.cis.upenn.edu'>
+<img src='../../common/media/image/sf_logo_sm.png' alt='Software Foundations Logo'></a></div>
+<div class='booktitleinheader'><a href='index.html'>Volume 6: Separation Logic Foundations</a></div>
+<ul id='menu'>
+   <li class='section_name'><a href='toc.html'>Table of Contents</a></li>
+   <li class='section_name'><a href='coqindex.html'>Index</a></li>
+   <li class='section_name'><a href='deps.html'>Roadmap</a></li>
+</ul>
+</div>
+
+<div id="main">
+
+<h1 class="libtitle">WPsem<span class="subtitle">Semantics of Weakest Preconditions</span></h1>
+
+
+<div class="code">
+
+<span class="id" title="keyword">Set Implicit Arguments</span>.<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">SLF</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Export</span> <span class="id" title="var">Rules</span>.<br/><hr class='doublespaceincode'/>
+<span class="id" title="keyword">Implicit</span> <span class="id" title="keyword">Types</span> <span class="id" title="var">f</span> : <span class="id" title="var">var</span>.<br/>
+<span class="id" title="keyword">Implicit</span> <span class="id" title="keyword">Types</span> <span class="id" title="var">b</span> : <span class="id" title="var">bool</span>.<br/>
+<span class="id" title="keyword">Implicit</span> <span class="id" title="keyword">Types</span> <span class="id" title="var">v</span> <span class="id" title="var">w</span> : <span class="id" title="var">val</span>.<br/>
+<span class="id" title="keyword">Implicit</span> <span class="id" title="keyword">Types</span> <span class="id" title="var">p</span> : <span class="id" title="var">loc</span>.<br/>
+<span class="id" title="keyword">Implicit</span> <span class="id" title="keyword">Types</span> <span class="id" title="var">h</span> : <span class="id" title="var">heap</span>.<br/>
+<span class="id" title="keyword">Implicit</span> <span class="id" title="keyword">Types</span> <span class="id" title="var">P</span> : <span class="id" title="keyword">Prop</span>.<br/>
+<span class="id" title="keyword">Implicit</span> <span class="id" title="keyword">Types</span> <span class="id" title="var">H</span> : <span class="id" title="var">hprop</span>.<br/>
+<span class="id" title="keyword">Implicit</span> <span class="id" title="keyword">Types</span> <span class="id" title="var">Q</span> : <span class="id" title="var">val</span>→<span class="id" title="var">hprop</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab214"></a><h1 class="section">First Pass</h1>
+
+<div class="paragraph"> </div>
+
+ In this chapter, we introduce the notion of "weakest precondition" for
+    Separation Logic triples, written <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span>.
+
+<div class="paragraph"> </div>
+
+    The intention is for <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> to be a heap predicate (of type <span class="inlinecode"><span class="id" title="var">hprop</span></span>) such
+    that <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> iff <span class="inlinecode"><span class="id" title="var">triple</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span>.
+<div class="paragraph"> </div>
+
+ The benefits of introducing weakest preconditions are twofold.
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> The use of <span class="inlinecode"><span class="id" title="var">wp</span></span> greatly reduces the number of structural rules required,
+        thus reducing the number of tactics required for carrying out proofs in
+        practice;
+
+<div class="paragraph"> </div>
+
+
+</li>
+<li> The predicate <span class="inlinecode"><span class="id" title="var">wp</span></span> will serve as guidelines for setting up (in the next
+        chapter) a "characteristic formula generator", which is the key
+        ingredient at the heart of the CFML tool.
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+ The high-level picture is:
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> (1) wp and triples are equivalent presentations of the same thing.
+
+<div class="paragraph"> </div>
+
+
+</li>
+<li> (2) wp has practical benefits, reducing the number of reasoning rules
+             and tactics that are needed, by a fair amount.
+
+<div class="paragraph"> </div>
+
+
+</li>
+<li> (3) specifications of functions remain more intuitive to read with
+             triples.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+ The chapter presents:
+
+<div class="paragraph"> </div>
+
+<ul class="doclist">
+<li> the notion of weakest precondition, as captured by <span class="inlinecode"><span class="id" title="var">wp</span></span>,
+
+</li>
+<li> the reformulation of structural rules in <span class="inlinecode"><span class="id" title="var">wp</span></span>-style, and
+
+</li>
+<li> the reformulation of reasoning rules in <span class="inlinecode"><span class="id" title="var">wp</span></span>-style.
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+    Throughout the chapter, we aim to establish reasoning rules in <span class="inlinecode"><span class="id" title="var">wp</span></span>-style
+    directly with respect to the semantics defined by <span class="inlinecode"><span class="id" title="tactic">eval</span></span>, as opposed to
+    deriving <span class="inlinecode"><span class="id" title="var">wp</span></span>-style rules from the reasoning rules on triples proved in the
+    previous chapters. The interest is to present the proofs involved in the
+    most direct construction of a program verification framework based on <span class="inlinecode"><span class="id" title="var">wp</span></span>.
+
+</div>
+
+<div class="doc">
+<a id="lab215"></a><h2 class="section">Definition of Weakest Preconditions</h2>
+
+<div class="paragraph"> </div>
+
+ Consider a term <span class="inlinecode"><span class="id" title="var">t</span></span> and a postcondition <span class="inlinecode"><span class="id" title="var">Q</span></span>.
+
+<div class="paragraph"> </div>
+
+    The expression <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> is called the "weakest precondition" of the term <span class="inlinecode"><span class="id" title="var">t</span></span>
+    with respect to the postcondition <span class="inlinecode"><span class="id" title="var">Q</span></span>.
+
+<div class="paragraph"> </div>
+
+    It is a heap predicate such that, for any heap predicate <span class="inlinecode"><span class="id" title="var">H</span></span>, the entailment
+    <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> holds if and only if <span class="inlinecode"><span class="id" title="var">triple</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> does.
+<div class="paragraph"> </div>
+
+ Formally, <span class="inlinecode"><span class="id" title="var">wp</span></span> is just a reformulation of <span class="inlinecode"><span class="id" title="tactic">eval</span></span>...
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">wp</span> (<span class="id" title="var">t</span> : <span class="id" title="var">trm</span>) (<span class="id" title="var">Q</span> : <span class="id" title="var">val</span>→<span class="id" title="var">hprop</span>) : <span class="id" title="var">hprop</span> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">fun</span> <span class="id" title="var">s</span> ⇒ <span class="id" title="tactic">eval</span> <span class="id" title="var">s</span> <span class="id" title="var">t</span> <span class="id" title="var">Q</span>.<br/>
+</div>
+
+<div class="doc">
+Remark: the reader may wonder why <span class="inlinecode"><span class="id" title="var">wp</span></span> is not just defined to *be* <span class="inlinecode"><span class="id" title="tactic">eval</span></span>,
+    by simply modifying our earlier definition of <span class="inlinecode"><span class="id" title="tactic">eval</span></span> to take its arguments
+    in a different order. Certainly, it could be done. However, the benefits of
+    identifying <span class="inlinecode"><span class="id" title="var">wp</span></span> and <span class="inlinecode"><span class="id" title="tactic">eval</span></span> are limited, and there are two orthogonal
+    motivations for not following that route.
+
+<div class="paragraph"> </div>
+
+    Firstly, the omni-big-step predicate <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">s</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> is devised as an immediate
+    generalization of the big-step predicate <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">s</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">s'</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span>, by generalizing
+    from out final configuration <span class="inlinecode">(<span class="id" title="var">s'</span>,<span class="id" title="var">v</span>)</span> to a set <span class="inlinecode"><span class="id" title="var">Q</span></span> of final configurations.
+    From the perspective of a semantics, we view the configuration <span class="inlinecode">(<span class="id" title="var">s</span>,<span class="id" title="var">t</span>)</span> as an
+    input and the set <span class="inlinecode"><span class="id" title="var">Q</span></span> as an output, thus it would be fairly awckward to
+    write <span class="inlinecode"><span class="id" title="tactic">eval</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> <span class="inlinecode"><span class="id" title="var">s</span></span>, with the input state <span class="inlinecode"><span class="id" title="var">s</span></span> taken as last argument.
+
+<div class="paragraph"> </div>
+
+    Secondly, we are looking here at a simple Separation Logic where heap
+    predicates are predicates over the physical state. They have type
+    <span class="inlinecode"><span class="id" title="var">heap</span>→<span class="id" title="keyword">Prop</span></span>, where <span class="inlinecode"><span class="id" title="var">heap</span></span> corresponds exactly to the type of of a state
+    <span class="inlinecode"><span class="id" title="var">s</span></span>. More advanced Separation Logic feature something known as "ghost state"
+    (used, e.g., to represent invariants associated with locks). In such logics,
+    heap predicates are predicates over both the physical and the ghost state.
+    In other words, the type <span class="inlinecode"><span class="id" title="var">heap</span></span> in general may consist of more than just a
+    state <span class="inlinecode"><span class="id" title="var">s</span></span>. The point of this discussion is that, for more advanced
+    Separation Logics, <span class="inlinecode"><span class="id" title="var">wp</span></span> is more than just <span class="inlinecode"><span class="id" title="tactic">eval</span></span>. Thus, there is no reason
+    to attempt to identify the two.
+<div class="paragraph"> </div>
+
+ As intended, the entailment <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> holds if and only if
+    <span class="inlinecode"><span class="id" title="var">triple</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> does.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_equiv</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t</span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q</span>) ↔ (<span class="id" title="var">triple</span> <span class="id" title="var">t</span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span>).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">iff</span> <span class="id" title="var">M</span>. { <span class="id" title="var">introv</span> <span class="id" title="var">Hs</span>. <span class="id" title="var">applys</span> <span class="id" title="var">M</span> <span class="id" title="var">Hs</span>. } { <span class="id" title="var">introv</span> <span class="id" title="var">Hs</span>. <span class="id" title="var">applys</span> <span class="id" title="var">M</span> <span class="id" title="var">Hs</span>. }<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+Let us now explain why <span class="inlinecode"><span class="id" title="var">wp</span></span> is called a "weakest precondition". First,
+    <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> is always a <i>valid</i> precondition for <span class="inlinecode"><span class="id" title="var">t</span></span> with respect to the
+    postcondition <span class="inlinecode"><span class="id" title="var">Q</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_pre</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> <span class="id" title="var">t</span> (<span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q</span>) <span class="id" title="var">Q</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">rewrite</span> &lt;- <span class="id" title="var">wp_equiv</span>. <span class="id" title="var">applys</span> <span class="id" title="var">himpl_refl</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+Second, <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> is the "weakest" of all valid preconditions for <span class="inlinecode"><span class="id" title="var">t</span></span> and
+    <span class="inlinecode"><span class="id" title="var">Q</span></span>, in the sense that, for any other valid precondition <span class="inlinecode"><span class="id" title="var">H</span></span> (i.e., such
+    that <span class="inlinecode"><span class="id" title="var">triple</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> holds), it is the case that <span class="inlinecode"><span class="id" title="var">H</span></span> entails <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_weakest</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t</span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> <span class="id" title="var">t</span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="var">introv</span> <span class="id" title="var">M</span>. <span class="id" title="tactic">rewrite</span> <span class="id" title="var">wp_equiv</span>. <span class="id" title="var">applys</span> <span class="id" title="var">M</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab216"></a><h2 class="section">Structural Rules in Weakest-Precondition Style</h2>
+
+<div class="paragraph"> </div>
+
+ We next present reformulations of the frame rule and the rule of consequence
+    in <i>weakest-precondition style</i>.
+
+<div class="paragraph"> </div>
+
+    Given a term <span class="inlinecode"><span class="id" title="var">t</span></span> and a postcondition <span class="inlinecode"><span class="id" title="var">Q</span></span>, we say that "<span class="inlinecode"><span class="id" title="var">t</span></span> produces <span class="inlinecode"><span class="id" title="var">Q</span></span>" if
+    <span class="inlinecode"><span class="id" title="var">t</span></span> terminates and produces a output value and an output state that,
+    together, satisfy the postcondition <span class="inlinecode"><span class="id" title="var">Q</span></span>.
+</div>
+
+<div class="doc">
+<a id="lab217"></a><h3 class="section">The Frame Rule</h3>
+
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_frame</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t</span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;(<span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q</span>) <span class='gray-font'>\</span>* <span class="id" title="var">H</span> ==&gt; <span class="id" title="var">wp</span> <span class="id" title="var">t</span> (<span class="id" title="var">Q</span> <span class='gray-font'>\</span>*+ <span class="id" title="var">H</span>).<br/>
+</div>
+
+<div class="doc">
+The lemma is proved by exploiting the frame property on <span class="inlinecode"><span class="id" title="tactic">eval</span></span>. (It could
+    also be derived using <span class="inlinecode"><span class="id" title="var">wp_equiv</span></span> and <span class="inlinecode"><span class="id" title="var">triple_frame</span></span>, but the point here is
+    to derive properties of <span class="inlinecode"><span class="id" title="var">wp</span></span> without mentioning <span class="inlinecode"><span class="id" title="var">triple</span></span>.)
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span>. <span class="id" title="tactic">unfold</span> <span class="id" title="var">wp</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h</span> <span class="id" title="var">HF</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">lets</span> (<span class="id" title="var">h<sub>1</sub></span>&amp;<span class="id" title="var">h<sub>2</sub></span>&amp;<span class="id" title="var">M<sub>1</sub></span>&amp;<span class="id" title="var">M<sub>2</sub></span>&amp;<span class="id" title="var">MD</span>&amp;<span class="id" title="var">MU</span>): <span class="id" title="var">hstar_inv</span> <span class="id" title="var">HF</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">subst</span>. <span class="id" title="var">applys</span> <span class="id" title="var">eval_conseq</span>.<br/>
+&nbsp;&nbsp;{ <span class="id" title="var">applys</span> <span class="id" title="var">eval_frame</span> <span class="id" title="var">M<sub>1</sub></span> <span class="id" title="var">MD</span>. }<br/>
+&nbsp;&nbsp;{ <span class="id" title="var">xsimpl</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h'</span> →. <span class="id" title="var">applys</span> <span class="id" title="var">M<sub>2</sub></span>. }<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+The connection between <span class="inlinecode"><span class="id" title="var">wp_frame</span></span> and the rule <span class="inlinecode"><span class="id" title="var">triple_frame</span></span> is not be
+    totally obvious. Recall the statement of the frame rule for triples.
+<br/>
+<span class="inlinecode">&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">triple</span> <span class="id" title="var">t</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">Q</span> →<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">triple</span> <span class="id" title="var">t</span> (<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H</span>) (<span class="id" title="var">Q</span> <span class='gray-font'>\</span>*+ <span class="id" title="var">H</span>)
+</span>    Let us replace the pattern <span class="inlinecode"><span class="id" title="var">triple</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> with the pattern <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span>,
+    following the characteristic equivalence <span class="inlinecode"><span class="id" title="var">wp_equiv</span></span>. We obtain the statement
+    shown below.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_frame_trans</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">Q</span> <span class="id" title="var">H</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> ==&gt; <span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q</span> →<br/>
+&nbsp;&nbsp;(<span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* <span class="id" title="var">H</span>) ==&gt; <span class="id" title="var">wp</span> <span class="id" title="var">t</span> (<span class="id" title="var">Q</span> <span class='gray-font'>\</span>*+ <span class="id" title="var">H</span>).<br/>
+</div>
+
+<div class="doc">
+If we exploit transitivity of entailment to eliminate <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span>, then we obtain
+    exactly <span class="inlinecode"><span class="id" title="var">wp_frame</span></span>, as illustrated by the proof script below.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="var">introv</span> <span class="id" title="var">M</span>. <span class="id" title="var">xchange</span> <span class="id" title="var">M</span>. <span class="id" title="var">applys</span>* <span class="id" title="var">wp_frame</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab218"></a><h3 class="section">The Rule of Consequence</h3>
+
+<div class="paragraph"> </div>
+
+ The rule of consequence for <span class="inlinecode"><span class="id" title="var">wp</span></span> is a covariance property: it asserts that
+    <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> is covariant in <span class="inlinecode"><span class="id" title="var">Q</span></span>. In other words, if <span class="inlinecode"><span class="id" title="var">Q<sub>1</sub></span></span> entails <span class="inlinecode"><span class="id" title="var">Q<sub>2</sub></span></span>, then
+    <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q<sub>1</sub></span></span> entails <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q<sub>2</sub></span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_conseq</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t</span> <span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">Q<sub>2</sub></span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">Q<sub>1</sub></span> ===&gt; <span class="id" title="var">Q<sub>2</sub></span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q<sub>1</sub></span> ==&gt; <span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q<sub>2</sub></span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">unfold</span> <span class="id" title="var">wp</span>. <span class="id" title="var">introv</span> <span class="id" title="var">M</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">s</span> <span class="id" title="var">Hs</span>. <span class="id" title="var">applys</span>* <span class="id" title="var">eval_conseq</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+Here again, the connection with the corresponding reasoning rule for triples
+    is not totally obvious. Recall the statement of the rule of consequence.
+<br/>
+<span class="inlinecode">&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">triple</span> <span class="id" title="var">t</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">Q<sub>1</sub></span> →<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">H<sub>2</sub></span> ==&gt; <span class="id" title="var">H<sub>1</sub></span> →<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">Q<sub>1</sub></span> ===&gt; <span class="id" title="var">Q<sub>2</sub></span> →<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">triple</span> <span class="id" title="var">t</span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">Q<sub>2</sub></span>
+</span>    Let us replace <span class="inlinecode"><span class="id" title="var">triple</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> with <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> to obtain the following
+    statement:
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_conseq_trans</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">H<sub>2</sub></span> <span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">Q<sub>2</sub></span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> ==&gt; <span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q<sub>1</sub></span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>2</sub></span> ==&gt; <span class="id" title="var">H<sub>1</sub></span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">Q<sub>1</sub></span> ===&gt; <span class="id" title="var">Q<sub>2</sub></span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H<sub>2</sub></span> ==&gt; <span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q<sub>2</sub></span>.<br/>
+</div>
+
+<div class="doc">
+If we exploit transitivity of entailment to eliminate <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> and <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span>, then we
+    obtain exactly <span class="inlinecode"><span class="id" title="var">wp_conseq</span></span>, as illustrated by the proof script below.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">introv</span> <span class="id" title="var">M</span> <span class="id" title="var">WH</span> <span class="id" title="var">WQ</span>. <span class="id" title="var">xchange</span> <span class="id" title="var">WH</span>. <span class="id" title="var">xchange</span> <span class="id" title="var">M</span>. <span class="id" title="var">applys</span> <span class="id" title="var">wp_conseq</span> <span class="id" title="var">WQ</span>.<br/>
+<span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab219"></a><h3 class="section">The Extraction Rules</h3>
+
+<div class="paragraph"> </div>
+
+ The extraction rules <span class="inlinecode"><span class="id" title="var">triple_hpure</span></span> and <span class="inlinecode"><span class="id" title="var">triple_hexists</span></span> have no specific
+    counterpart with the <span class="inlinecode"><span class="id" title="var">wp</span></span> presentation. Indeed, in a weakest-precondition
+    style presentation, the extraction rules for triples correspond exactly to
+    the extraction rules for entailment.
+
+<div class="paragraph"> </div>
+
+    To see why, consider the rule <span class="inlinecode"><span class="id" title="var">triple_hpure</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">triple_hpure</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t</span> (<span class="id" title="var">P</span>:<span class="id" title="keyword">Prop</span>) <span class="id" title="var">H</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;(<span class="id" title="var">P</span> → <span class="id" title="var">triple</span> <span class="id" title="var">t</span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span>) →<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> <span class="id" title="var">t</span> (<span class='gray-font'>\</span>[<span class="id" title="var">P</span>] <span class='gray-font'>\</span>* <span class="id" title="var">H</span>) <span class="id" title="var">Q</span>.<br/>
+</div>
+
+<div class="doc">
+Replacing <span class="inlinecode"><span class="id" title="var">triple</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> with <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> yields the following:
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">triple_hpure_with_wp</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t</span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span> (<span class="id" title="var">P</span>:<span class="id" title="keyword">Prop</span>),<br/>
+&nbsp;&nbsp;(<span class="id" title="var">P</span> → (<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q</span>)) →<br/>
+&nbsp;&nbsp;(<span class='gray-font'>\</span>[<span class="id" title="var">P</span>] <span class='gray-font'>\</span>* <span class="id" title="var">H</span>) ==&gt; <span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q</span>.<br/>
+</div>
+
+<div class="doc">
+This implication is just a special case of the extraction lemma for pure
+    facts on the left on an entailment, <span class="inlinecode"><span class="id" title="var">himpl_hstar_hpure_l</span></span>:
+<br/>
+<span class="inlinecode">&nbsp;&nbsp;&nbsp;&nbsp;(<span class="id" title="var">P</span> → (<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">H'</span>)) →<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;(<span class='gray-font'>\</span>[<span class="id" title="var">P</span>] <span class='gray-font'>\</span>* <span class="id" title="var">H</span>) ==&gt; <span class="id" title="var">H'</span>.
+</span>
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="var">introv</span> <span class="id" title="var">M</span>. <span class="id" title="var">applys</span> <span class="id" title="var">himpl_hstar_hpure_l</span> <span class="id" title="var">M</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+Similar reasoning applies to the extraction rule for existentials.
+</div>
+
+<div class="doc">
+<a id="lab220"></a><h3 class="section">The Ramified Frame Rule</h3>
+
+<div class="paragraph"> </div>
+
+ Recall the ramified frame rule:
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">triple_ramified_frame</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">t</span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> <span class="id" title="var">t</span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">Q<sub>1</sub></span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">H<sub>1</sub></span> <span class='gray-font'>\</span>* (<span class="id" title="var">Q<sub>1</sub></span> <span class='gray-font'>\</span><span class="nowrap">&minus;&minus;&lowast;</span> <span class="id" title="var">Q</span>) →<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> <span class="id" title="var">t</span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span>.<br/>
+</div>
+
+<div class="doc">
+The ramified frame rule in weakest-precondition style, named <span class="inlinecode"><span class="id" title="var">wp_ramified</span></span>,
+    admits a concise statement and subsumes all the other structural rules of
+    Separation Logic. Its very elegant statement is as follows.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_ramified</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t</span> <span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">Q<sub>2</sub></span>,<br/>
+&nbsp;&nbsp;(<span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q<sub>1</sub></span>) <span class='gray-font'>\</span>* (<span class="id" title="var">Q<sub>1</sub></span> <span class='gray-font'>\</span><span class="nowrap">&minus;&minus;&lowast;</span> <span class="id" title="var">Q<sub>2</sub></span>) ==&gt; (<span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q<sub>2</sub></span>).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="var">applys</span> <span class="id" title="var">wp_conseq_frame</span>. <span class="id" title="var">applys</span> <span class="id" title="var">qwand_cancel</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+The following reformulation of <span class="inlinecode"><span class="id" title="var">wp_ramified</span></span> can be more practical to
+    exploit in practice, because it applies to any goal of the form
+    <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_ramified_trans</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t</span> <span class="id" title="var">H</span> <span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">Q<sub>2</sub></span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; (<span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q<sub>1</sub></span>) <span class='gray-font'>\</span>* (<span class="id" title="var">Q<sub>1</sub></span> <span class='gray-font'>\</span><span class="nowrap">&minus;&minus;&lowast;</span> <span class="id" title="var">Q<sub>2</sub></span>) →<br/>
+&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; (<span class="id" title="var">wp</span> <span class="id" title="var">t</span> <span class="id" title="var">Q<sub>2</sub></span>).<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="var">introv</span> <span class="id" title="var">M</span>. <span class="id" title="var">xchange</span> <span class="id" title="var">M</span>. <span class="id" title="var">applys</span> <span class="id" title="var">wp_ramified</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab221"></a><h2 class="section">Reasoning Rules for Terms in Weakest-Precondition Style</h2>
+
+</div>
+
+<div class="doc">
+<a id="lab222"></a><h3 class="section">Values</h3>
+
+<div class="paragraph"> </div>
+
+ Recall the rule <span class="inlinecode"><span class="id" title="var">triple_val</span></span> which establishes a triple for a value <span class="inlinecode"><span class="id" title="var">v</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">triple_val</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">v</span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">Q</span> <span class="id" title="var">v</span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> (<span class="id" title="var">trm_val</span> <span class="id" title="var">v</span>) <span class="id" title="var">H</span> <span class="id" title="var">Q</span>.<br/>
+</div>
+
+<div class="doc">
+If we rewrite this rule in <span class="inlinecode"><span class="id" title="var">wp</span></span> style, we obtain this:
+<br/>
+<span class="inlinecode">&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">Q</span> <span class="id" title="var">v</span> →<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_val</span> <span class="id" title="var">v</span>) <span class="id" title="var">Q</span>.
+</span>    By exploiting transitivity of entailment, we can eliminate <span class="inlinecode"><span class="id" title="var">H</span></span>. We obtain
+    the following rule: If you own a state satisfying <span class="inlinecode"><span class="id" title="var">Q</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span>, then you own a
+    state from which the evaluation of the value <span class="inlinecode"><span class="id" title="var">v</span></span> produces <span class="inlinecode"><span class="id" title="var">Q</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_val</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">v</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">Q</span> <span class="id" title="var">v</span> ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_val</span> <span class="id" title="var">v</span>) <span class="id" title="var">Q</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">unfold</span> <span class="id" title="var">wp</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h</span> <span class="id" title="var">K</span>. <span class="id" title="var">applys</span>* <span class="id" title="var">eval_val</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab223"></a><h3 class="section">Sequences</h3>
+
+<div class="paragraph"> </div>
+
+ Recall the reasoning rule for a sequence <span class="inlinecode"><span class="id" title="var">trm_seq</span></span> <span class="inlinecode"><span class="id" title="var">t<sub>1</sub></span></span> <span class="inlinecode"><span class="id" title="var">t<sub>2</sub></span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">triple_seq</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span> <span class="id" title="var">H<sub>1</sub></span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">H</span> (<span class="id" title="keyword">fun</span> <span class="id" title="var">_</span> ⇒ <span class="id" title="var">H<sub>1</sub></span>) →<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> <span class="id" title="var">t<sub>2</sub></span> <span class="id" title="var">H<sub>1</sub></span> <span class="id" title="var">Q</span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> (<span class="id" title="var">trm_seq</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">H</span> <span class="id" title="var">Q</span>.<br/>
+</div>
+
+<div class="doc">
+Replacing <span class="inlinecode"><span class="id" title="var">triple</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> with <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t</span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> gives this:
+<br/>
+<span class="inlinecode">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; (<span class="id" title="var">wp</span> <span class="id" title="var">t<sub>1</sub></span>) (<span class="id" title="keyword">fun</span> <span class="id" title="var">_</span> ⇒ <span class="id" title="var">H<sub>1</sub></span>) →<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">H<sub>1</sub></span> ==&gt; (<span class="id" title="var">wp</span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">Q</span> →<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_seq</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">Q</span>.
+</span>    This entailment holds for any <span class="inlinecode"><span class="id" title="var">H</span></span> and <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span>. Let us specialize it to
+    <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode">:=</span> <span class="inlinecode">(<span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t<sub>2</sub></span>)</span> <span class="inlinecode"><span class="id" title="var">Q</span></span> and <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">:=</span> <span class="inlinecode">(<span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t<sub>1</sub></span>)</span> <span class="inlinecode">(<span class="id" title="keyword">fun</span></span> <span class="inlinecode"><span class="id" title="var">v</span></span> <span class="inlinecode">⇒</span> <span class="inlinecode">(<span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t<sub>2</sub></span>)</span> <span class="inlinecode"><span class="id" title="var">Q</span>)</span>.
+
+<div class="paragraph"> </div>
+
+    This leads us to the following rule: If you own a state from which the
+    evaluation of <span class="inlinecode"><span class="id" title="var">t<sub>1</sub></span></span> produces a state from which the evaluation of <span class="inlinecode"><span class="id" title="var">t<sub>2</sub></span></span>
+    produces the postcondition <span class="inlinecode"><span class="id" title="var">Q</span></span>, then you own a state from which the
+    evaluation of the sequence <span class="inlinecode"><span class="id" title="var">t<sub>1</sub></span>;<span class="id" title="var">t<sub>2</sub></span></span> produces <span class="inlinecode"><span class="id" title="var">Q</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_seq</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">wp</span> <span class="id" title="var">t<sub>1</sub></span> (<span class="id" title="keyword">fun</span> <span class="id" title="var">v</span> ⇒ <span class="id" title="var">wp</span> <span class="id" title="var">t<sub>2</sub></span> <span class="id" title="var">Q</span>) ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_seq</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">Q</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">unfold</span> <span class="id" title="var">wp</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h</span> <span class="id" title="var">K</span>. <span class="id" title="var">applys</span>* <span class="id" title="var">eval_seq</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab224"></a><h3 class="section">Let-Bindings</h3>
+
+<div class="paragraph"> </div>
+
+ Recall the reasoning rule for a term <span class="inlinecode"><span class="id" title="var">trm_let</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">t<sub>1</sub></span></span> <span class="inlinecode"><span class="id" title="var">t<sub>2</sub></span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">triple_let</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">x</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span> <span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">H</span> <span class="id" title="var">Q<sub>1</sub></span> →<br/>
+&nbsp;&nbsp;(<span class="id" title="keyword">∀</span> <span class="id" title="var">v<sub>1</sub></span>, <span class="id" title="var">triple</span> (<span class="id" title="tactic">subst</span> <span class="id" title="var">x</span> <span class="id" title="var">v<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span>) (<span class="id" title="var">Q<sub>1</sub></span> <span class="id" title="var">v<sub>1</sub></span>) <span class="id" title="var">Q</span>) →<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> (<span class="id" title="var">trm_let</span> <span class="id" title="var">x</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">H</span> <span class="id" title="var">Q</span>.<br/>
+</div>
+
+<div class="doc">
+The rule of <span class="inlinecode"><span class="id" title="var">trm_let</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">t<sub>1</sub></span></span> <span class="inlinecode"><span class="id" title="var">t<sub>2</sub></span></span> is very similar to that for <span class="inlinecode"><span class="id" title="var">trm_seq</span></span>, the
+    only difference being the substitution of <span class="inlinecode"><span class="id" title="var">x</span></span> by <span class="inlinecode"><span class="id" title="var">v</span></span> in <span class="inlinecode"><span class="id" title="var">t<sub>2</sub></span></span>, where <span class="inlinecode"><span class="id" title="var">v</span></span>
+    denotes the result of <span class="inlinecode"><span class="id" title="var">t<sub>1</sub></span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_let</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">x</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">wp</span> <span class="id" title="var">t<sub>1</sub></span> (<span class="id" title="keyword">fun</span> <span class="id" title="var">v<sub>1</sub></span> ⇒ <span class="id" title="var">wp</span> (<span class="id" title="tactic">subst</span> <span class="id" title="var">x</span> <span class="id" title="var">v<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">Q</span>) ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_let</span> <span class="id" title="var">x</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">Q</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">unfold</span> <span class="id" title="var">wp</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h</span> <span class="id" title="var">K</span>. <span class="id" title="var">applys</span>* <span class="id" title="var">eval_let</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab225"></a><h3 class="section">Functions</h3>
+
+<div class="paragraph"> </div>
+
+ Recall the reasoning rule for a term <span class="inlinecode"><span class="id" title="var">trm_fun</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">t<sub>1</sub></span></span>, which evaluates to the
+    value <span class="inlinecode"><span class="id" title="var">val_fun</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">t<sub>1</sub></span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">triple_fun</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">x</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">Q</span> (<span class="id" title="var">val_fun</span> <span class="id" title="var">x</span> <span class="id" title="var">t<sub>1</sub></span>) →<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> (<span class="id" title="var">trm_fun</span> <span class="id" title="var">x</span> <span class="id" title="var">t<sub>1</sub></span>) <span class="id" title="var">H</span> <span class="id" title="var">Q</span>.<br/>
+</div>
+
+<div class="doc">
+The rule for functions follows exactly the same pattern as for values.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_fun</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">x</span> <span class="id" title="var">t</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">Q</span> (<span class="id" title="var">val_fun</span> <span class="id" title="var">x</span> <span class="id" title="var">t</span>) ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_fun</span> <span class="id" title="var">x</span> <span class="id" title="var">t</span>) <span class="id" title="var">Q</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">unfold</span> <span class="id" title="var">wp</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h</span> <span class="id" title="var">K</span>. <span class="id" title="var">applys</span>* <span class="id" title="var">eval_fun</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+A similar rule holds for the evaluation of a recursive function.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_fix</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">f</span> <span class="id" title="var">x</span> <span class="id" title="var">t</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">Q</span> (<span class="id" title="var">val_fix</span> <span class="id" title="var">f</span> <span class="id" title="var">x</span> <span class="id" title="var">t</span>) ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_fix</span> <span class="id" title="var">f</span> <span class="id" title="var">x</span> <span class="id" title="var">t</span>) <span class="id" title="var">Q</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">unfold</span> <span class="id" title="var">wp</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h</span> <span class="id" title="var">K</span>. <span class="id" title="var">applys</span>* <span class="id" title="var">eval_fix</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab226"></a><h3 class="section">Conditionals</h3>
+
+<div class="paragraph"> </div>
+
+ Recall the reasoning rule for a term <span class="inlinecode"><span class="id" title="var">triple_if</span></span> <span class="inlinecode"><span class="id" title="var">b</span></span> <span class="inlinecode"><span class="id" title="var">t<sub>1</sub></span></span> <span class="inlinecode"><span class="id" title="var">t<sub>2</sub></span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">triple_if</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">b</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> (<span class="id" title="keyword">if</span> <span class="id" title="var">b</span> <span class="id" title="keyword">then</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="keyword">else</span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">H</span> <span class="id" title="var">Q</span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> (<span class="id" title="var">trm_if</span> (<span class="id" title="var">val_bool</span> <span class="id" title="var">b</span>) <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">H</span> <span class="id" title="var">Q</span>.<br/>
+</div>
+
+<div class="doc">
+Replacing <span class="inlinecode"><span class="id" title="var">triple</span></span> using <span class="inlinecode"><span class="id" title="var">wp</span></span> entailments yields
+<br/>
+<span class="inlinecode">&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="keyword">if</span> <span class="id" title="var">b</span> <span class="id" title="keyword">then</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="keyword">else</span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">Q</span> →<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">H</span> ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_if</span> (<span class="id" title="var">val_bool</span> <span class="id" title="var">b</span>) <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">Q</span>
+</span>    A necessary and sufficient condition to prove a proposition of the form
+    <span class="inlinecode"><span class="id" title="keyword">∀</span></span> <span class="inlinecode"><span class="id" title="var">H</span>,</span> <span class="inlinecode">(<span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span>)</span> <span class="inlinecode">→</span> <span class="inlinecode">(<span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span>)</span> is <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span>. Indeed, if we
+    instantiate <span class="inlinecode"><span class="id" title="var">H</span></span> with <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span>, we have <span class="inlinecode">(<span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span>)</span> <span class="inlinecode">→</span> <span class="inlinecode">(<span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span>)</span>, thus we
+    deduce <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span>. Reciprocally, if we have <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span> and <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>1</sub></span></span>,
+    then by the transitivity property <span class="inlinecode"><span class="id" title="var">himpl_trans</span></span>, we deduce <span class="inlinecode"><span class="id" title="var">H</span></span> <span class="inlinecode">==&gt;</span> <span class="inlinecode"><span class="id" title="var">H<sub>2</sub></span></span>.
+
+<div class="paragraph"> </div>
+
+    Therefore, the previous entailment simplifies to:
+<br/>
+<span class="inlinecode">&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">wp</span> (<span class="id" title="keyword">if</span> <span class="id" title="var">b</span> <span class="id" title="keyword">then</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="keyword">else</span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">Q</span> ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_if</span> (<span class="id" title="var">val_bool</span> <span class="id" title="var">b</span>) <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">Q</span>.
+</span>    This is the wp-style reasoning rule for conditionals.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_if</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">b</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">wp</span> (<span class="id" title="keyword">if</span> <span class="id" title="var">b</span> <span class="id" title="keyword">then</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="keyword">else</span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">Q</span> ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_if</span> (<span class="id" title="var">val_bool</span> <span class="id" title="var">b</span>) <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">Q</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">unfold</span> <span class="id" title="var">wp</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h</span> <span class="id" title="var">K</span>. <span class="id" title="var">applys</span>* <span class="id" title="var">eval_if</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+Equivalently, the rule may be stated with the conditional around the calls
+    to <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t<sub>1</sub></span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span> and <span class="inlinecode"><span class="id" title="var">wp</span></span> <span class="inlinecode"><span class="id" title="var">t<sub>2</sub></span></span> <span class="inlinecode"><span class="id" title="var">Q</span></span>.
+<div class="paragraph"> </div>
+
+<a id="lab227"></a><h4 class="section">Exercise: 1 star, standard, optional (wp_if')</h4>
+ Prove the alternative statement of rule <span class="inlinecode"><span class="id" title="var">wp_if</span></span>, either from <span class="inlinecode"><span class="id" title="var">wp_if</span></span> or
+    directly from <span class="inlinecode"><span class="id" title="var">eval_if</span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_if'</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">b</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;(<span class="id" title="keyword">if</span> <span class="id" title="var">b</span> <span class="id" title="keyword">then</span> (<span class="id" title="var">wp</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">Q</span>) <span class="id" title="keyword">else</span> (<span class="id" title="var">wp</span> <span class="id" title="var">t<sub>2</sub></span> <span class="id" title="var">Q</span>)) ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_if</span> <span class="id" title="var">b</span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">t<sub>2</sub></span>) <span class="id" title="var">Q</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="comment">(*&nbsp;FILL&nbsp;IN&nbsp;HERE&nbsp;*)</span> <span class="id" title="var">Admitted</span>.<br/>
+<font size=-2>&#9744;</font>
+</div>
+
+
+<div class="doc">
+<a id="lab228"></a><h3 class="section">Rule For Function Applications</h3>
+
+<div class="paragraph"> </div>
+
+ Recall the reasoning rule for an application <span class="inlinecode">(<span class="id" title="var">val_fun</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode"><span class="id" title="var">t<sub>1</sub></span>)</span> <span class="inlinecode"><span class="id" title="var">v<sub>2</sub></span></span>.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Parameter</span> <span class="id" title="var">triple_app_fun</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">x</span> <span class="id" title="var">v<sub>1</sub></span> <span class="id" title="var">v<sub>2</sub></span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">H</span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">v<sub>1</sub></span> = <span class="id" title="var">val_fun</span> <span class="id" title="var">x</span> <span class="id" title="var">t<sub>1</sub></span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> (<span class="id" title="tactic">subst</span> <span class="id" title="var">x</span> <span class="id" title="var">v<sub>2</sub></span> <span class="id" title="var">t<sub>1</sub></span>) <span class="id" title="var">H</span> <span class="id" title="var">Q</span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">triple</span> (<span class="id" title="var">trm_app</span> <span class="id" title="var">v<sub>1</sub></span> <span class="id" title="var">v<sub>2</sub></span>) <span class="id" title="var">H</span> <span class="id" title="var">Q</span>.<br/>
+</div>
+
+<div class="doc">
+The corresponding <span class="inlinecode"><span class="id" title="var">wp</span></span> rule is:
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_app_fun</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">x</span> <span class="id" title="var">v<sub>1</sub></span> <span class="id" title="var">v<sub>2</sub></span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">v<sub>1</sub></span> = <span class="id" title="var">val_fun</span> <span class="id" title="var">x</span> <span class="id" title="var">t<sub>1</sub></span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">wp</span> (<span class="id" title="tactic">subst</span> <span class="id" title="var">x</span> <span class="id" title="var">v<sub>2</sub></span> <span class="id" title="var">t<sub>1</sub></span>) <span class="id" title="var">Q</span> ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_app</span> <span class="id" title="var">v<sub>1</sub></span> <span class="id" title="var">v<sub>2</sub></span>) <span class="id" title="var">Q</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">unfold</span> <span class="id" title="var">wp</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h</span> <span class="id" title="var">K</span>. <span class="id" title="var">applys</span>* <span class="id" title="var">eval_app_fun</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+A similar rule holds for the application of a recursive function.
+</div>
+<div class="code">
+
+<span class="id" title="keyword">Lemma</span> <span class="id" title="var">wp_app_fix</span> : <span class="id" title="keyword">∀</span> <span class="id" title="var">f</span> <span class="id" title="var">x</span> <span class="id" title="var">v<sub>1</sub></span> <span class="id" title="var">v<sub>2</sub></span> <span class="id" title="var">t<sub>1</sub></span> <span class="id" title="var">Q</span>,<br/>
+&nbsp;&nbsp;<span class="id" title="var">v<sub>1</sub></span> = <span class="id" title="var">val_fix</span> <span class="id" title="var">f</span> <span class="id" title="var">x</span> <span class="id" title="var">t<sub>1</sub></span> →<br/>
+&nbsp;&nbsp;<span class="id" title="var">wp</span> (<span class="id" title="tactic">subst</span> <span class="id" title="var">x</span> <span class="id" title="var">v<sub>2</sub></span> (<span class="id" title="tactic">subst</span> <span class="id" title="var">f</span> <span class="id" title="var">v<sub>1</sub></span> <span class="id" title="var">t<sub>1</sub></span>)) <span class="id" title="var">Q</span> ==&gt; <span class="id" title="var">wp</span> (<span class="id" title="var">trm_app</span> <span class="id" title="var">v<sub>1</sub></span> <span class="id" title="var">v<sub>2</sub></span>) <span class="id" title="var">Q</span>.<br/>
+<span class="id" title="keyword">Proof</span> <span class="id" title="keyword">using</span>. <span class="id" title="tactic">unfold</span> <span class="id" title="var">wp</span>. <span class="id" title="tactic">intros</span>. <span class="id" title="tactic">intros</span> <span class="id" title="var">h</span> <span class="id" title="var">K</span>. <span class="id" title="var">applys</span>* <span class="id" title="var">eval_app_fix</span>. <span class="id" title="keyword">Qed</span>.<br/>
+</div>
+
+<div class="doc">
+<a id="lab229"></a><h2 class="section">Historical Notes</h2>
+
+<div class="paragraph"> </div>
+
+ The idea of weakest precondition was introduced by <a href="Bib.html#Dijstra-1975"><span class="inlineref">[Dijstra 1975]</span></a> in
+    his seminal paper "Guarded Commands, Nondeterminacy and Formal Derivation of
+    Programs". Weakest preconditions provide a reformulation of Floyd-Hoare
+    logic. Numerous practical verification tools leverage weakest preconditions,
+    e.g. ESC/Java, Why3, Boogie, Spec, etc.
+
+    In the context of Separation Logic in proof assistants, the Iris framework
+     <a href='https://iris-project.org/),'>https://iris-project.org/),</a>developed since 2015, prevasively exploits
+    weakest preconditions to state reasoning rules. The developers of Iris and
+    VST have advocated for this rule. The ramified frame rule was integrated in
+    CFML 2.0 in 2018.
+</div>
+</div>
+
+<div id="footer">
+<hr/><a href="coqindex.html">Index</a><hr/>This page has been generated by <a href="http://coq.inria.fr/">coqdoc</a>
+</div>
+
+</div>
+
+</body>
+</html>

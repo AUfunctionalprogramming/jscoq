@@ -1,0 +1,384 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <script src="/jscoq/node_modules/jscoq/dist/frontend/index.js" type="module"></script>
+    <script src="/jscoq/node_modules/jscoq/frontend/classic/js/jscoq-agent.js" type="module"></script>
+    <link href="/jscoq/node_modules/jscoq/dist/frontend/index.css" rel="stylesheet" type="text/css" />
+    <link href="/jscoq/node_modules/jscoq/frontend/classic/css/jscoqdoc.css" rel="stylesheet" type="text/css" />
+    <title>monad_ex.v</title>
+    <link rel="icon" href="/jscoq/node_modules/jscoq/frontend/classic/images/favicon.png">
+</head>
+<body>
+<div id="page">
+<div id="header"></div>
+<div id="main" class="jscoqdoc">
+<div class="code">
+</div>
+
+<div class="doc">
+Monads
+
+<div class="paragraph"> </div>
+
+    Functional programs are nice, but sometimes we want effects.
+    It turns out that many of these effects can be structured in a similar way,
+    using so-called monads (a concept from category theory/ algebra).
+
+<div class="paragraph"> </div>
+
+    They are an abstract way of capturing many common programming concepts such as
+<ul class="doclist">
+<li> partiality,
+
+</li>
+<li> error handling,
+
+</li>
+<li> statefulness,
+
+</li>
+<li> non-determinism
+
+</li>
+<li> continuations
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+    in a functional programming language. A monad consists of a type
+    constructor
+    <br/>
+<span class="inlinecode">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">M</span> : <span class="id" title="keyword">Type</span> → <span class="id" title="keyword">Type</span>
+<div class="paragraph"> </div>
+
+</span>
+<div class="paragraph"> </div>
+
+    and two operations:
+<ul class="doclist">
+<li> The return (<span class="inlinecode"><a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span>) operation takes a value <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">A</span></span> from a plain type and injects it into
+      the monad. The value <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span></span> has type <span class="inlinecode"><span class="id" title="var">M</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span>.
+
+</li>
+<li> The <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> operation takes a monadic value <span class="inlinecode"><span class="id" title="var">m</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">M</span></span> <span class="inlinecode"><span class="id" title="var">A</span></span> and applies a function
+      <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">A</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="var">M</span></span> <span class="inlinecode"><span class="id" title="var">B</span></span> to it. The resulting value <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">m</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span> has type <span class="inlinecode"><span class="id" title="var">M</span></span> <span class="inlinecode"><span class="id" title="var">B</span></span>.
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+ An important part of a monad is that it satisfies the monad laws: <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span> is a
+    neutral element for <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> and binding two functions consecutively is the same as
+    binding one function that is composed using a <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span>. These laws are expressed
+    by the following Coq definition that is parametrized by a type constructor <span class="inlinecode"><span class="id" title="var">M</span></span> and
+    the operations <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span> and <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span>:  The ret and bind functions have to satisfy the following monad laws:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode">(<a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span>)</span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span>
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">m</span></span> <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">m</span></span>
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode">(<a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">m</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode">)</span> <span class="inlinecode"><span class="id" title="var">g</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">m</span></span> <span class="inlinecode">(<span class="id" title="var">λx.bind</span></span> <span class="inlinecode">(<span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">x</span>)</span> <span class="inlinecode"><span class="id" title="var">g</span>)</span>
+
+</li>
+</ul>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Generalizable Variable</span> <span class="id" title="var">A</span> <span class="id" title="var">B</span>.<br/>
+<span class="id" title="keyword">Class</span> <a id="Monad" class="idref" href="#Monad"><span class="id" title="record">Monad</span></a> {<a id="M:1" class="idref" href="#M:1"><span class="id" title="binder">M</span></a>:<span class="id" title="keyword">Type</span> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <span class="id" title="keyword">Type</span>} (<a id="ret:3" class="idref" href="#ret:3"><span class="id" title="binder">ret</span></a>: <span class="id" title="keyword">∀</span> {<a id="A:2" class="idref" href="#A:2"><span class="id" title="binder">A</span></a>}, <a class="idref" href="monad_ex.html#A:2"><span class="id" title="variable">A</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="monad_ex.html#M:1"><span class="id" title="variable">M</span></a> <a class="idref" href="monad_ex.html#A:2"><span class="id" title="variable">A</span></a>)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a id="bind:6" class="idref" href="#bind:6"><span class="id" title="binder">bind</span></a>: <span class="id" title="keyword">∀</span> {<a id="A:4" class="idref" href="#A:4"><span class="id" title="binder">A</span></a> <a id="B:5" class="idref" href="#B:5"><span class="id" title="binder">B</span></a>}, <a class="idref" href="monad_ex.html#M:1"><span class="id" title="variable">M</span></a> <a class="idref" href="monad_ex.html#A:4"><span class="id" title="variable">A</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">(</span></a> <a class="idref" href="monad_ex.html#A:4"><span class="id" title="variable">A</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="monad_ex.html#M:1"><span class="id" title="variable">M</span></a> <a class="idref" href="monad_ex.html#B:5"><span class="id" title="variable">B</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">)</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="monad_ex.html#M:1"><span class="id" title="variable">M</span></a> <a class="idref" href="monad_ex.html#B:5"><span class="id" title="variable">B</span></a>):=<br/>
+&nbsp;&nbsp;{<a id="bind_of_return" class="idref" href="#bind_of_return"><span class="id" title="projection">bind_of_return</span></a> : <span class="id" title="keyword">∀</span> `(<a id="a:9" class="idref" href="#a:9"><span class="id" title="binder">a</span></a>:<a id="A:8" class="idref" href="#A:8"><span class="id" title="binder">A</span></a>) `(<a id="f:11" class="idref" href="#f:11"><span class="id" title="binder">f</span></a>:<a class="idref" href="monad_ex.html#A:8"><span class="id" title="variable">A</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="monad_ex.html#M:1"><span class="id" title="variable">M</span></a> <a id="B:10" class="idref" href="#B:10"><span class="id" title="binder">B</span></a>),<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#6cd0f7b28b6092304087c7049437bb1a"><span class="id" title="notation">(</span></a><a class="idref" href="monad_ex.html#bind:6"><span class="id" title="variable">bind</span></a> (<a class="idref" href="monad_ex.html#ret:3"><span class="id" title="variable">ret</span></a> <a class="idref" href="monad_ex.html#a:9"><span class="id" title="variable">a</span></a>) <a class="idref" href="monad_ex.html#f:11"><span class="id" title="variable">f</span></a><a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#6cd0f7b28b6092304087c7049437bb1a"><span class="id" title="notation">)</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#6cd0f7b28b6092304087c7049437bb1a"><span class="id" title="notation">=</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#6cd0f7b28b6092304087c7049437bb1a"><span class="id" title="notation">(</span></a><a class="idref" href="monad_ex.html#f:11"><span class="id" title="variable">f</span></a> <a class="idref" href="monad_ex.html#a:9"><span class="id" title="variable">a</span></a><a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#6cd0f7b28b6092304087c7049437bb1a"><span class="id" title="notation">)</span></a>;<br/>
+&nbsp;&nbsp;&nbsp;<a id="return_of_bind" class="idref" href="#return_of_bind"><span class="id" title="projection">return_of_bind</span></a> : <span class="id" title="keyword">∀</span> `(<a id="aM:14" class="idref" href="#aM:14"><span class="id" title="binder">aM</span></a>: <a class="idref" href="monad_ex.html#M:1"><span class="id" title="variable">M</span></a> <a id="A:13" class="idref" href="#A:13"><span class="id" title="binder">A</span></a>), @<a class="idref" href="monad_ex.html#bind:6"><span class="id" title="variable">bind</span></a> <span class="id" title="var">_</span> <a class="idref" href="monad_ex.html#A:13"><span class="id" title="variable">A</span></a> <a class="idref" href="monad_ex.html#aM:14"><span class="id" title="variable">aM</span></a> <a class="idref" href="monad_ex.html#ret:3"><span class="id" title="variable">ret</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#6cd0f7b28b6092304087c7049437bb1a"><span class="id" title="notation">=</span></a> <a class="idref" href="monad_ex.html#aM:14"><span class="id" title="variable">aM</span></a>;<br/>
+&nbsp;&nbsp;&nbsp;<a id="bind_assoc" class="idref" href="#bind_assoc"><span class="id" title="projection">bind_assoc</span></a> : <span class="id" title="keyword">∀</span> {<a id="A:16" class="idref" href="#A:16"><span class="id" title="binder">A</span></a> <a id="B:17" class="idref" href="#B:17"><span class="id" title="binder">B</span></a> <a id="C:18" class="idref" href="#C:18"><span class="id" title="binder">C</span></a> : <span class="id" title="keyword">Type</span>},<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">∀</span> `(<a id="aM:19" class="idref" href="#aM:19"><span class="id" title="binder">aM</span></a>: <a class="idref" href="monad_ex.html#M:1"><span class="id" title="variable">M</span></a> <a class="idref" href="monad_ex.html#A:16"><span class="id" title="variable">A</span></a>) `(<a id="f:20" class="idref" href="#f:20"><span class="id" title="binder">f</span></a>:<a class="idref" href="monad_ex.html#A:16"><span class="id" title="variable">A</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="monad_ex.html#M:1"><span class="id" title="variable">M</span></a> <a class="idref" href="monad_ex.html#B:17"><span class="id" title="variable">B</span></a>) (<a id="g:21" class="idref" href="#g:21"><span class="id" title="binder">g</span></a>:<a class="idref" href="monad_ex.html#B:17"><span class="id" title="variable">B</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="monad_ex.html#M:1"><span class="id" title="variable">M</span></a> <a class="idref" href="monad_ex.html#C:18"><span class="id" title="variable">C</span></a>),<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#6cd0f7b28b6092304087c7049437bb1a"><span class="id" title="notation">(</span></a><a class="idref" href="monad_ex.html#bind:6"><span class="id" title="variable">bind</span></a> (<a class="idref" href="monad_ex.html#bind:6"><span class="id" title="variable">bind</span></a> <a class="idref" href="monad_ex.html#aM:19"><span class="id" title="variable">aM</span></a> <a class="idref" href="monad_ex.html#f:20"><span class="id" title="variable">f</span></a>) <a class="idref" href="monad_ex.html#g:21"><span class="id" title="variable">g</span></a><a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#6cd0f7b28b6092304087c7049437bb1a"><span class="id" title="notation">)</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#6cd0f7b28b6092304087c7049437bb1a"><span class="id" title="notation">=</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#6cd0f7b28b6092304087c7049437bb1a"><span class="id" title="notation">(</span></a><a class="idref" href="monad_ex.html#bind:6"><span class="id" title="variable">bind</span></a> <a class="idref" href="monad_ex.html#aM:19"><span class="id" title="variable">aM</span></a> (<span class="id" title="keyword">fun</span> <a id="a:22" class="idref" href="#a:22"><span class="id" title="binder">a</span></a> ⇒ <a class="idref" href="monad_ex.html#bind:6"><span class="id" title="variable">bind</span></a> (<a class="idref" href="monad_ex.html#f:20"><span class="id" title="variable">f</span></a> <a class="idref" href="monad_ex.html#a:22"><span class="id" title="variable">a</span></a>) <a class="idref" href="monad_ex.html#g:21"><span class="id" title="variable">g</span></a>)<a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#6cd0f7b28b6092304087c7049437bb1a"><span class="id" title="notation">)</span></a>}.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The purpose of these operations is best explained by an example. For that,
+    we consider the option monad:
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">From</span> <span class="id" title="var">Coq</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Lists.List.html#"><span class="id" title="library">List</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Arith.EqNat.html#"><span class="id" title="library">EqNat</span></a>.<br/>
+<span class="id" title="keyword">Notation</span> <a id="fa57d319973f6d58544a8887d0d48ea6" class="idref" href="#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">&quot;</span></a>[ x ; .. ; y ]" := (<a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#cons"><span class="id" title="constructor">cons</span></a> <span class="id" title="var">x</span> .. (<a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#cons"><span class="id" title="constructor">cons</span></a> <span class="id" title="var">y</span> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#nil"><span class="id" title="constructor">nil</span></a>) ..).<br/>
+
+<br/>
+<span class="id" title="keyword">Module</span> <a id="Option" class="idref" href="#Option"><span class="id" title="module">Option</span></a>.<br/>
+<span class="id" title="keyword">Definition</span> <a id="Option.ret" class="idref" href="#Option.ret"><span class="id" title="definition">ret</span></a> {<a id="A:24" class="idref" href="#A:24"><span class="id" title="binder">A</span></a>} ( <a id="x:25" class="idref" href="#x:25"><span class="id" title="binder">x</span></a> : <a class="idref" href="monad_ex.html#A:24"><span class="id" title="variable">A</span></a> ) : <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#option"><span class="id" title="inductive">option</span></a> <a class="idref" href="monad_ex.html#A:24"><span class="id" title="variable">A</span></a> := <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#Some"><span class="id" title="constructor">Some</span></a> <a class="idref" href="monad_ex.html#x:25"><span class="id" title="variable">x</span></a> .<br/>
+<span class="id" title="keyword">Definition</span> <a id="Option.bind" class="idref" href="#Option.bind"><span class="id" title="definition">bind</span></a>  {<a id="A:26" class="idref" href="#A:26"><span class="id" title="binder">A</span></a> <a id="B:27" class="idref" href="#B:27"><span class="id" title="binder">B</span></a>} ( <a id="m:28" class="idref" href="#m:28"><span class="id" title="binder">m</span></a> : <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#option"><span class="id" title="inductive">option</span></a> <a class="idref" href="monad_ex.html#A:26"><span class="id" title="variable">A</span></a> ) ( <a id="f:29" class="idref" href="#f:29"><span class="id" title="binder">f</span></a> : <a class="idref" href="monad_ex.html#A:26"><span class="id" title="variable">A</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#option"><span class="id" title="inductive">option</span></a> <a class="idref" href="monad_ex.html#B:27"><span class="id" title="variable">B</span></a> ) : <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#option"><span class="id" title="inductive">option</span></a> <a class="idref" href="monad_ex.html#B:27"><span class="id" title="variable">B</span></a> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="monad_ex.html#m:28"><span class="id" title="variable">m</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#Some"><span class="id" title="constructor">Some</span></a> <span class="id" title="var">x</span> ⇒ <a class="idref" href="monad_ex.html#f:29"><span class="id" title="variable">f</span></a> <span class="id" title="var">x</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#None"><span class="id" title="constructor">None</span></a> ⇒ <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#None"><span class="id" title="constructor">None</span></a><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span> .<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The option monad is used to model partiality: the constructor <span class="inlinecode"><a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#Some"><span class="id" title="constructor">Some</span></a></span> denotes
+    that a computation has succeeded, and the constructor <span class="inlinecode"><a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#None"><span class="id" title="constructor">None</span></a></span> denotes that a
+    computation has failed. As shown in the above definition, <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span> models a
+    successful computation, and <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> propagates failures.
+<div class="paragraph"> </div>
+
+ The <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span> and <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> functions have to satisfy the following monad laws:
+<ul class="doclist">
+<li> <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode">(<a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span> <span class="inlinecode"><span class="id" title="var">x</span>)</span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span>
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">m</span></span> <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">m</span></span>
+
+</li>
+<li> <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode">(<a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">m</span></span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode">)</span> <span class="inlinecode"><span class="id" title="var">g</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> <span class="inlinecode"><span class="id" title="var">m</span></span> <span class="inlinecode">(<span class="id" title="var">λx.bind</span></span> <span class="inlinecode">(<span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">x</span>)</span> <span class="inlinecode"><span class="id" title="var">g</span>)</span>
+
+</li>
+</ul>
+
+<div class="paragraph"> </div>
+
+ Recall the <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.index"><span class="id" title="definition">index</span></a></span> function from the chapter “Poly” of Software Foundations
+    that returns the nth element of a list, and yields <span class="inlinecode"><a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#None"><span class="id" title="constructor">None</span></a></span> in case the element does
+    not exist. We can use <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> to use it multiple times, without having to
+    perform explicit pattern matches on the results of <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.index"><span class="id" title="definition">index</span></a></span>.
+</div>
+<div class="code">
+<span class="id" title="keyword">Fixpoint</span> <a id="Option.index" class="idref" href="#Option.index"><span class="id" title="definition">index</span></a> { <a id="A:31" class="idref" href="#A:31"><span class="id" title="binder">A</span></a> } ( <a id="n:32" class="idref" href="#n:32"><span class="id" title="binder">n</span></a> : <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#nat"><span class="id" title="inductive">nat</span></a> ) ( <a id="l:33" class="idref" href="#l:33"><span class="id" title="binder">l</span></a> : <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#list"><span class="id" title="inductive">list</span></a> <a class="idref" href="monad_ex.html#A:31"><span class="id" title="variable">A</span></a> ) : <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#option"><span class="id" title="inductive">option</span></a> <a class="idref" href="monad_ex.html#A:31"><span class="id" title="variable">A</span></a> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="monad_ex.html#l:33"><span class="id" title="variable">l</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#nil"><span class="id" title="constructor">nil</span></a> ⇒ <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#None"><span class="id" title="constructor">None</span></a><br/>
+&nbsp;&nbsp;| <span class="id" title="var">a</span> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#::list_scope:x_'::'_x"><span class="id" title="notation">::</span></a> <span class="id" title="var">l'</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="monad_ex.html#n:32"><span class="id" title="variable">n</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#O"><span class="id" title="constructor">O</span></a> ⇒ <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#Some"><span class="id" title="constructor">Some</span></a> <span class="id" title="var">a</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;| <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#S"><span class="id" title="constructor">S</span></a> <span class="id" title="var">n'</span> ⇒ <a class="idref" href="monad_ex.html#index:34"><span class="id" title="definition">index</span></a> <span class="id" title="var">n'</span> <span class="id" title="var">l'</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">end</span><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Definition</span> <a id="Option.test" class="idref" href="#Option.test"><span class="id" title="definition">test</span></a> ( <a id="l:37" class="idref" href="#l:37"><span class="id" title="binder">l</span></a> : <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#list"><span class="id" title="inductive">list</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#nat"><span class="id" title="inductive">nat</span></a> ) : <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#option"><span class="id" title="inductive">option</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#nat"><span class="id" title="inductive">nat</span></a> :=<br/>
+&nbsp;&nbsp;<a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a> ( <a class="idref" href="monad_ex.html#Option.index"><span class="id" title="definition">index</span></a> 1 <a class="idref" href="monad_ex.html#l:37"><span class="id" title="variable">l</span></a> ) ( <span class="id" title="keyword">fun</span> <a id="n1:38" class="idref" href="#n1:38"><span class="id" title="binder">n1</span></a> ⇒<br/>
+&nbsp;&nbsp;<a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a> ( <a class="idref" href="monad_ex.html#Option.index"><span class="id" title="definition">index</span></a> 3 <a class="idref" href="monad_ex.html#l:37"><span class="id" title="variable">l</span></a> ) ( <span class="id" title="keyword">fun</span> <a id="n2:39" class="idref" href="#n2:39"><span class="id" title="binder">n2</span></a> ⇒<br/>
+&nbsp;&nbsp;<a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a> ( <a class="idref" href="monad_ex.html#Option.index"><span class="id" title="definition">index</span></a> 5 <a class="idref" href="monad_ex.html#l:37"><span class="id" title="variable">l</span></a> ) ( <span class="id" title="keyword">fun</span> <a id="n3:40" class="idref" href="#n3:40"><span class="id" title="binder">n3</span></a> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a> ( <a class="idref" href="monad_ex.html#n1:38"><span class="id" title="variable">n1</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Peano.html#0dacc1786c5ba797d47dd85006231633"><span class="id" title="notation">+</span></a> <a class="idref" href="monad_ex.html#n2:39"><span class="id" title="variable">n2</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Peano.html#0dacc1786c5ba797d47dd85006231633"><span class="id" title="notation">+</span></a> <a class="idref" href="monad_ex.html#n3:40"><span class="id" title="variable">n3</span></a> ) ) ) ).<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The function <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.test"><span class="id" title="definition">test</span></a></span> retrieves the 1st, 3rd and 5th of the list <span class="inlinecode"><span class="id" title="var">l</span></span> and sums these
+    elements. If one of the elements does not exist, the whole function test fails by
+    returning <span class="inlinecode"><a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#None"><span class="id" title="constructor">None</span></a></span>. Let us try it out:
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Eval</span> <span class="id" title="tactic">compute</span> <span class="id" title="tactic">in</span> <a class="idref" href="monad_ex.html#Option.test"><span class="id" title="definition">test</span></a> <a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">[</span></a>1<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">;</span></a> 2<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">;</span></a> 3<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">;</span></a> 4<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">;</span></a> 5<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">;</span></a> 6<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">;</span></a> 7<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">;</span></a> 8<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">;</span></a> 9<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">;</span></a> 10<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">]</span></a>. <span class="comment">(*&nbsp;Some&nbsp;12&nbsp;*)</span><br/>
+<span class="id" title="keyword">Eval</span> <span class="id" title="tactic">compute</span> <span class="id" title="tactic">in</span> <a class="idref" href="monad_ex.html#Option.test"><span class="id" title="definition">test</span></a> <a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">[</span></a>1<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">;</span></a>2<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">;</span></a>3<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">;</span></a>4<a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">]</span></a>. <span class="comment">(*&nbsp;None&nbsp;*)</span><br/>
+</div>
+
+<div class="doc">
+Exercise 1: Write 2 positive tests and 2 negative tests for multiple uses of
+    <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.index"><span class="id" title="definition">index</span></a></span> using <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span> and <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> and prove these using the reflexivity
+    tactic.
+</div>
+<div class="code">
+<span class="comment">(*&nbsp;TODO:&nbsp;Exercise&nbsp;1&nbsp;*)</span><br/>
+
+<br/>
+<span class="id" title="keyword">End</span> <a class="idref" href="monad_ex.html#Option"><span class="id" title="module">Option</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Exercise 2: Prove that <span class="inlinecode"><a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#option"><span class="id" title="inductive">option</span></a></span> satisfies the monad laws:
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Local Instance</span> <a id="OptionMonad" class="idref" href="#OptionMonad"><span class="id" title="instance">OptionMonad</span></a>: <a class="idref" href="monad_ex.html#Monad"><span class="id" title="class">Monad</span></a> ( @<a class="idref" href="monad_ex.html#ret"><span class="id" title="definition">Option.ret</span></a> ) ( @<a class="idref" href="monad_ex.html#bind"><span class="id" title="definition">Option.bind</span></a> ) . <span class="id" title="var">Admitted</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Another example is the list monad which can be used to deal with functions
+    that yield multiple values. The <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span> function yields the singleton list, and <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span>
+    applies a function to each element of the list and flattens the result.
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <a id="list_ret" class="idref" href="#list_ret"><span class="id" title="definition">list_ret</span></a> { <a id="A:41" class="idref" href="#A:41"><span class="id" title="binder">A</span></a> } ( <a id="x:42" class="idref" href="#x:42"><span class="id" title="binder">x</span></a> : <a class="idref" href="monad_ex.html#A:41"><span class="id" title="variable">A</span></a> ) : <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#list"><span class="id" title="inductive">list</span></a> <a class="idref" href="monad_ex.html#A:41"><span class="id" title="variable">A</span></a> := <a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">[</span></a> <a class="idref" href="monad_ex.html#x:42"><span class="id" title="variable">x</span></a> <a class="idref" href="monad_ex.html#fa57d319973f6d58544a8887d0d48ea6"><span class="id" title="notation">]</span></a>.<br/>
+<span class="id" title="keyword">Fixpoint</span> <a id="list_bind" class="idref" href="#list_bind"><span class="id" title="definition">list_bind</span></a> { <a id="A:43" class="idref" href="#A:43"><span class="id" title="binder">A</span></a> <a id="B:44" class="idref" href="#B:44"><span class="id" title="binder">B</span></a> } ( <a id="l:45" class="idref" href="#l:45"><span class="id" title="binder">l</span></a> : <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#list"><span class="id" title="inductive">list</span></a> <a class="idref" href="monad_ex.html#A:43"><span class="id" title="variable">A</span></a> ) ( <a id="f:46" class="idref" href="#f:46"><span class="id" title="binder">f</span></a> : <a class="idref" href="monad_ex.html#A:43"><span class="id" title="variable">A</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#list"><span class="id" title="inductive">list</span></a> <a class="idref" href="monad_ex.html#B:44"><span class="id" title="variable">B</span></a> ) : <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#list"><span class="id" title="inductive">list</span></a> <a class="idref" href="monad_ex.html#B:44"><span class="id" title="variable">B</span></a> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="monad_ex.html#l:45"><span class="id" title="variable">l</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#nil"><span class="id" title="constructor">nil</span></a> ⇒ <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#nil"><span class="id" title="constructor">nil</span></a><br/>
+&nbsp;&nbsp;| <span class="id" title="var">x</span> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#::list_scope:x_'::'_x"><span class="id" title="notation">::</span></a> <span class="id" title="var">l</span> ⇒ <a class="idref" href="monad_ex.html#f:46"><span class="id" title="variable">f</span></a> <span class="id" title="var">x</span> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#bc347c51eaf667706ae54503b26d52c6"><span class="id" title="notation">++</span></a> <a class="idref" href="monad_ex.html#list_bind:47"><span class="id" title="definition">list_bind</span></a> <a class="idref" href="monad_ex.html#l:45"><span class="id" title="variable">l</span></a> <a class="idref" href="monad_ex.html#f:46"><span class="id" title="variable">f</span></a><br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Exercise 3: Implement a function that computes all permutations of a list:
+<div class="paragraph"> </div>
+
+ For example permutations <span class="inlinecode">1;2;3</span> may yield <span class="inlinecode">[1;2;3];</span> <span class="inlinecode">[2;1;3];</span> <span class="inlinecode">[2;3;1];</span>
+    <span class="inlinecode">[1;3;2];</span> <span class="inlinecode">[3;1;2];</span> <span class="inlinecode">[3;2;1]</span> (it does not matter in which order the permuta-
+    tions appear in the result). You should use list_ret and list_bind, and you
+    may define at most one helper function using a Fixpoint.
+</div>
+<div class="code">
+
+<br/>
+<span class="comment">(*&nbsp;Fixpoint&nbsp;permutations&nbsp;{&nbsp;A&nbsp;}&nbsp;(&nbsp;l&nbsp;:&nbsp;list&nbsp;A&nbsp;)&nbsp;:&nbsp;list&nbsp;(&nbsp;list&nbsp;A&nbsp;)&nbsp;:=&nbsp;.&nbsp;*)</span><br/>
+<span class="comment">(*&nbsp;TODO:&nbsp;Exercise&nbsp;3&nbsp;*)</span><br/>
+<span class="comment">(*&nbsp;Hint:&nbsp;Try&nbsp;looking&nbsp;at&nbsp;permutations&nbsp;incrementally,&nbsp;how&nbsp;can&nbsp;we&nbsp;define&nbsp;the&nbsp;permutations<br/>
+&nbsp;&nbsp;&nbsp;based&nbsp;on&nbsp;those&nbsp;of&nbsp;a&nbsp;smaller&nbsp;list&nbsp;*)</span><br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Exercise 4: Prove that list satisfies the monad laws:
+</div>
+<div class="code">
+<span class="id" title="keyword">Local Instance</span> <a id="list_monad" class="idref" href="#list_monad"><span class="id" title="instance">list_monad</span></a> : <a class="idref" href="monad_ex.html#Monad"><span class="id" title="class">Monad</span></a> ( @<a class="idref" href="monad_ex.html#list_ret"><span class="id" title="definition">list_ret</span></a> ) ( @<a class="idref" href="monad_ex.html#list_bind"><span class="id" title="definition">list_bind</span></a> ) . <span class="id" title="var">Admitted</span>.<br/>
+<span class="comment">(*&nbsp;TODO:&nbsp;Exercise&nbsp;4&nbsp;*)</span><br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Yet another example is the state monad, which attaches state information to
+    a type. Given a type <span class="inlinecode"><span class="id" title="var">A</span></span>, the corresponding type is a function that takes a state,
+    and yields a resulting state and the return value of type <span class="inlinecode"><span class="id" title="var">A</span></span>. The <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.ret"><span class="id" title="definition">ret</span></a></span> function
+    produces a value without changing the state, and the <span class="inlinecode"><a class="idref" href="monad_ex.html#Option.bind"><span class="id" title="definition">bind</span></a></span> function propagates
+    changes to the state:
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <a id="state" class="idref" href="#state"><span class="id" title="definition">state</span></a> ( <a id="A:49" class="idref" href="#A:49"><span class="id" title="binder">A</span></a> : <span class="id" title="keyword">Type</span> ) : <span class="id" title="keyword">Type</span> := <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#nat"><span class="id" title="inductive">nat</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">(</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#nat"><span class="id" title="inductive">nat</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#11c698c8685bb8ab1cf725545c085ac4"><span class="id" title="notation">×</span></a> <a class="idref" href="monad_ex.html#A:49"><span class="id" title="variable">A</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">)</span></a> .<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+We have represented states using natural numbers, but one could of course
+    use any type, or make the definition polymorphic in the type of states. For the
+    purpose of this exercise, this will not be necessary.
+<div class="paragraph"> </div>
+
+ Exercise 5: Implement the operations <span class="inlinecode"><span class="id" title="var">state_ret</span></span> and <span class="inlinecode"><span class="id" title="var">state_bind</span></span>. Prove that
+    your operations satisfy the monad
+Local Instance state_monad : Monad ( @state_ret ) ( @state_bind ) .
+<div class="paragraph"> </div>
+
+ In order to prove the above lemma, you need the functional extensionality axiom,
+    which states that functions <span class="inlinecode"><span class="id" title="var">f</span></span> and <span class="inlinecode"><span class="id" title="var">g</span></span> are equal if <span class="inlinecode">∀<span class="id" title="var">x</span></span> <span class="inlinecode">.</span> <span class="inlinecode"><span class="id" title="var">f</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="var">g</span></span> <span class="inlinecode"><span class="id" title="var">x</span></span>. It can
+    be obtained by adding the following to the beginning of your file:
+</div>
+<div class="code">
+<span class="id" title="keyword">From</span> <span class="id" title="var">Coq</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Logic.FunctionalExtensionality.html#"><span class="id" title="library">FunctionalExtensionality</span></a>.<br/>
+
+<br/>
+<span class="id" title="keyword">Check</span> @<a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Logic.FunctionalExtensionality.html#functional_extensionality"><span class="id" title="lemma">functional_extensionality</span></a>.<br/>
+<span class="comment">(*&nbsp;TODO:&nbsp;Exercise&nbsp;5&nbsp;*)</span><br/>
+
+<br/>
+</div>
+
+<div class="doc">
+We use the state monad to implement a function that relabels binary trees.
+    Binary trees are defined as:
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Inductive</span> <a id="tree" class="idref" href="#tree"><span class="id" title="definition, inductive"><span id="tree_rect" class="id"><span id="tree_ind" class="id"><span id="tree_rec" class="id"><span id="tree_sind" class="id">tree</span></span></span></span></span></a> :=<br/>
+| <a id="leaf" class="idref" href="#leaf"><span class="id" title="constructor">leaf</span></a> : <a class="idref" href="monad_ex.html#tree:50"><span class="id" title="inductive">tree</span></a><br/>
+| <a id="node" class="idref" href="#node"><span class="id" title="constructor">node</span></a> : <a class="idref" href="monad_ex.html#tree:50"><span class="id" title="inductive">tree</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#nat"><span class="id" title="inductive">nat</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="monad_ex.html#tree:50"><span class="id" title="inductive">tree</span></a> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Logic.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="monad_ex.html#tree:50"><span class="id" title="inductive">tree</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The <span class="inlinecode"><span class="id" title="var">relabel</span></span> function should preserve the tree structure, but change the labels
+    such that they are numbed consecutively from left to right. For example:
+<pre>
+             10                 1
+           5   16   become    2   5
+          2 7                3 4
+</pre>
+
+<div class="paragraph"> </div>
+
+    In order to implement this function, we use the state monad to keep track of
+    a counter. Each time we encounter a node, we increase the counter and relabel
+    it. First we define a helper function to increase the counter.
+<div class="paragraph"> </div>
+
+ Exercise 6: Write a function that produces the value of the state and in-
+    creases the value of the state by one:
+</div>
+<div class="code">
+<span class="comment">(*&nbsp;Definition&nbsp;state_inc&nbsp;:&nbsp;state&nbsp;nat&nbsp;:=&nbsp;fill&nbsp;out&nbsp;*)</span><br/>
+<span class="comment">(*&nbsp;TODO:&nbsp;Exercise&nbsp;6&nbsp;*)</span><br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Exercise 7: Write a function that relabels trees as described above
+    You should use the monadic operations <span class="inlinecode"><span class="id" title="var">state_ret</span></span>, <span class="inlinecode"><span class="id" title="var">state_bind</span></span> and <span class="inlinecode"><span class="id" title="var">state_inc</span></span>.
+</div>
+<div class="code">
+<span class="comment">(*&nbsp;Fixpoint&nbsp;relabel&nbsp;(&nbsp;t&nbsp;:&nbsp;tree&nbsp;)&nbsp;:&nbsp;state&nbsp;tree&nbsp;:=&nbsp;*)</span><br/>
+<span class="comment">(*&nbsp;TODO:&nbsp;Exercise&nbsp;7&nbsp;*)</span><br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Exercise 8: Write 2 tests of the <span class="inlinecode"><span class="id" title="var">relabel</span></span> function and prove these using the
+    reflexivity tactic.
+</div>
+<div class="code">
+<span class="comment">(*&nbsp;TODO:&nbsp;Exercise&nbsp;8&nbsp;*)</span><br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Exercise 9: The size of a binary tree is defined as:
+</div>
+<div class="code">
+<span class="id" title="keyword">Fixpoint</span> <a id="size" class="idref" href="#size"><span class="id" title="definition">size</span></a> ( <a id="t:52" class="idref" href="#t:52"><span class="id" title="binder">t</span></a> : <a class="idref" href="monad_ex.html#tree"><span class="id" title="inductive">tree</span></a> ) : <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#nat"><span class="id" title="inductive">nat</span></a> :=<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">match</span> <a class="idref" href="monad_ex.html#t:52"><span class="id" title="variable">t</span></a> <span class="id" title="keyword">with</span><br/>
+&nbsp;&nbsp;| <a class="idref" href="monad_ex.html#leaf"><span class="id" title="constructor">leaf</span></a> ⇒ 0<br/>
+&nbsp;&nbsp;| <a class="idref" href="monad_ex.html#node"><span class="id" title="constructor">node</span></a> <span class="id" title="var">l</span> <span class="id" title="var">x</span> <span class="id" title="var">r</span> ⇒ <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Datatypes.html#S"><span class="id" title="constructor">S</span></a> ( <a class="idref" href="monad_ex.html#size:53"><span class="id" title="definition">size</span></a> <span class="id" title="var">l</span> <a class="idref" href="http://coq.inria.fr/doc/V8.20.1/stdlib//Coq.Init.Peano.html#0dacc1786c5ba797d47dd85006231633"><span class="id" title="notation">+</span></a> <a class="idref" href="monad_ex.html#size:53"><span class="id" title="definition">size</span></a> <span class="id" title="var">r</span> )<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">end</span>.<br/>
+</div>
+
+<div class="doc">
+Write a lemma that states that the <span class="inlinecode"><span class="id" title="var">relabel</span></span> function preserves the size of a
+    binary tree and prove this lemma.
+</div>
+<div class="code">
+<span class="comment">(*&nbsp;TODO:&nbsp;Exercise&nbsp;9&nbsp;*)</span><br/>
+</div>
+
+
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1339 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link href="../../common/css/sf.css" rel="stylesheet" type="text/css" />
+<title>Table of contents</title>
+<link href="../../common/jquery-ui/jquery-ui.css" rel="stylesheet">
+<script src="../../common/jquery-ui/external/jquery/jquery.js"></script>
+<script src="../../common/jquery-ui/jquery-ui.js"></script>
+<script src="../../common/toggleproofs.js"></script>
+<link href="../../common/css/slf.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../common/slides.js"></script>
+<link href="../../common/css/slides.css" rel="stylesheet" type="text/css"/>
+<link rel="icon" href="/jscoq/node_modules/jscoq/frontend/classic/images/favicon.png">
+</head>
+
+<body><script>
+$( function() {
+    var icons = {
+      header: "ui-icon-circle-arrow-e",
+      activeHeader: "ui-icon-circle-arrow-s"
+    };
+
+    $("#accordion").accordion({
+      collapsible : true,
+      active : false,
+      icons : icons,
+      heightStyle : 'content'
+    });
+
+    // Enable navigation links in section headers
+    $('#accordion').each(function() {
+      this.addEventListener('click', ev => {
+        if ($(ev.target).closest('a').length > 0) ev.stopPropagation();
+      }, {capture: true});
+    });
+  } );
+</script>
+
+
+<div id="page">
+
+<div id="header">
+<div id='logoinheader'><a href='https://softwarefoundations.cis.upenn.edu'>
+<img src='../../common/media/image/sf_logo_sm.png' alt='Software Foundations Logo'></a></div>
+<div class='booktitleinheader'><a href='index.html'>Volume 6: Separation Logic Foundations</a></div>
+<ul id='menu'>
+   <li class='section_name'><a href='toc.html'>Table of Contents</a></li>
+   <li class='section_name'><a href='coqindex.html'>Index</a></li>
+   <li class='section_name'><a href='deps.html'>Roadmap</a></li>
+</ul>
+</div>
+</div>
+
+<div id="main">
+
+<div id="toc">
+<div id="accordion">
+<h2><a href="Preface.html">Introduction to the Course &nbsp;&nbsp; (<i>Preface</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Preface.html#lab1">Welcome</a>
+
+</li>
+<li><a href="Preface.html#lab2">Separation Logic</a>
+
+</li>
+<li><a href="Preface.html#lab3">Separation Logic in a Proof Assistant</a>
+
+</li>
+<li><a href="Preface.html#lab4">Multiple Reading Depths</a>
+
+</li>
+<li><a href="Preface.html#lab5">Chapters Overview</a>
+
+</li>
+<li><a href="Preface.html#lab6">Other Distributed Files</a>
+
+</li>
+<li><a href="Preface.html#lab7">Practicalities</a>
+<div>
+<ul class="doclist">
+<li><a href="Preface.html#lab8">System Requirements</a>
+
+</li>
+<li><a href="Preface.html#lab9">Feedback Welcome</a>
+
+</li>
+<li><a href="Preface.html#lab10">Exercises</a>
+
+</li>
+<li><a href="Preface.html#lab11">Recommended Citation Format</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Preface.html#lab12">Thanks</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Basic.html">Basic Proofs in Separation Logic &nbsp;&nbsp; (<i>Basic</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Basic.html#lab13">A First Taste</a>
+<div>
+<ul class="doclist">
+<li><a href="Basic.html#lab14">Parsing of Programs</a>
+
+</li>
+<li><a href="Basic.html#lab15">Specification of the Increment Function</a>
+
+</li>
+<li><a href="Basic.html#lab16">Verification of the Increment Function</a>
+
+</li>
+<li><a href="Basic.html#lab17">A Function with a Return Value</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Basic.html#lab20">Separation Logic Operators</a>
+<div>
+<ul class="doclist">
+<li><a href="Basic.html#lab21">Increment of Two References</a>
+
+</li>
+<li><a href="Basic.html#lab22">Aliased Arguments</a>
+
+</li>
+<li><a href="Basic.html#lab23">A Function that Takes Two References and Increments One</a>
+
+</li>
+<li><a href="Basic.html#lab24">Specification of Allocation</a>
+
+</li>
+<li><a href="Basic.html#lab25">Allocation of a Reference with Greater Contents</a>
+
+</li>
+<li><a href="Basic.html#lab26">Deallocation in Separation Logic</a>
+
+</li>
+<li><a href="Basic.html#lab27">Combined Reading and Freeing of a Reference</a>
+
+</li>
+<li><a href="Basic.html#lab28">Nondeterminism: Specifying Random Output Values</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Basic.html#lab29">Recursive Functions</a>
+<div>
+<ul class="doclist">
+<li><a href="Basic.html#lab30">Axiomatization of the Mathematical Factorial Function</a>
+
+</li>
+<li><a href="Basic.html#lab31">A Partial Recursive Function, Without State</a>
+
+</li>
+<li><a href="Basic.html#lab32">A Recursive Function with State</a>
+
+</li>
+<li><a href="Basic.html#lab33">A Recursive Function Involving two References</a>
+
+</li>
+<li><a href="Basic.html#lab34">Computing Factorial using State</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Basic.html#lab35">Summary</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Repr.html">Representation Predicates &nbsp;&nbsp; (<i>Repr</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Repr.html#lab36">First Pass</a>
+<div>
+<ul class="doclist">
+<li><a href="Repr.html#lab37">The List Representation Predicate</a>
+
+</li>
+<li><a href="Repr.html#lab38">Alternative Characterizations of <span class="inlinecode"><span class="id" title="var">MList</span></span></a>
+
+</li>
+<li><a href="Repr.html#lab39">In-place Concatenation of Two Mutable Lists</a>
+
+</li>
+<li><a href="Repr.html#lab40">Smart Constructors for Linked Lists</a>
+
+</li>
+<li><a href="Repr.html#lab41">Copy Function for Lists</a>
+
+</li>
+<li><a href="Repr.html#lab42">Length Function for Lists</a>
+
+</li>
+<li><a href="Repr.html#lab44">Alternative Length Function for Lists</a>
+
+</li>
+<li><a href="Repr.html#lab46">Free Function for Lists</a>
+
+</li>
+<li><a href="Repr.html#lab48">In-Place Reversal Function for Lists</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Repr.html#lab50">More Details</a>
+<div>
+<ul class="doclist">
+<li><a href="Repr.html#lab51">A Stack Represented as a List and a Size</a>
+
+</li>
+<li><a href="Repr.html#lab55">Formalization of the Tree Representation Predicate <span class="inlinecode"><span class="id" title="var">MTree</span></span></a>
+
+</li>
+<li><a href="Repr.html#lab56">Alternative Characterization of <span class="inlinecode"><span class="id" title="var">MTree</span></span></a>
+
+</li>
+<li><a href="Repr.html#lab57">Additional Tooling for <span class="inlinecode"><span class="id" title="var">MTree</span></span></a>
+
+</li>
+<li><a href="Repr.html#lab59">Deep-Copy of a Tree</a>
+
+</li>
+<li><a href="Repr.html#lab61">Computing the Sum of the Items in a Tree</a>
+
+</li>
+<li><a href="Repr.html#lab63">Verification of a Counter Function with Local State</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Repr.html#lab66">Optional Material</a>
+<div>
+<ul class="doclist">
+<li><a href="Repr.html#lab67">Specification of a Higher-Order Repeat Operator</a>
+
+</li>
+<li><a href="Repr.html#lab68">Specification of an Iterator on Mutable Lists</a>
+
+</li>
+<li><a href="Repr.html#lab70">Computing the Length of a Mutable List using an Iterator</a>
+
+</li>
+<li><a href="Repr.html#lab72">Factorial Function in Continuation-Passing Style</a>
+
+</li>
+<li><a href="Repr.html#lab75">In-Place Concatenation Function in Continuation-Passing Style</a>
+
+</li>
+<li><a href="Repr.html#lab78">Historical Notes</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="Hprop.html">Heap Predicates &nbsp;&nbsp; (<i>Hprop</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Hprop.html#lab79">First Pass</a>
+<div>
+<ul class="doclist">
+<li><a href="Hprop.html#lab80">Description of Memory States</a>
+
+</li>
+<li><a href="Hprop.html#lab81">Heap Predicates</a>
+
+</li>
+<li><a href="Hprop.html#lab82">Extensionality for Heap Predicates</a>
+
+</li>
+<li><a href="Hprop.html#lab83">Fundamental Properties of Operators</a>
+
+</li>
+<li><a href="Hprop.html#lab84">Postconditions: Type, Syntax, and Extensionality</a>
+
+</li>
+<li><a href="Hprop.html#lab85">Introduction and Inversion Lemmas for Basic Operators</a>
+
+</li>
+<li><a href="Hprop.html#lab86">Proofs of Fundamental Properties</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Hprop.html#lab96">More Details</a>
+<div>
+<ul class="doclist">
+<li><a href="Hprop.html#lab97">Alternative Definitions for Heap Predicates</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Hprop.html#lab98">Optional Material</a>
+<div>
+<ul class="doclist">
+<li><a href="Hprop.html#lab99">More on the Definition of the Existential Quantifier</a>
+
+</li>
+<li><a href="Hprop.html#lab100">Formulation of the Extensionality Axioms</a>
+
+</li>
+<li><a href="Hprop.html#lab102">Historical Notes</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="Himpl.html">Heap Entailment &nbsp;&nbsp; (<i>Himpl</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Himpl.html#lab103">First Pass</a>
+<div>
+<ul class="doclist">
+<li><a href="Himpl.html#lab104">Definition of Entailment</a>
+
+</li>
+<li><a href="Himpl.html#lab106">Entailment for Postconditions</a>
+
+</li>
+<li><a href="Himpl.html#lab108">Frame Rule for Entailment</a>
+
+</li>
+<li><a href="Himpl.html#lab109">Rules for Proving Entailments</a>
+
+</li>
+<li><a href="Himpl.html#lab114">Extracting Information from Heap Predicates</a>
+
+</li>
+<li><a href="Himpl.html#lab117">The <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> Tactic</a>
+
+</li>
+<li><a href="Himpl.html#lab123">The <span class="inlinecode"><span class="id" title="var">xchange</span></span> Tactic</a>
+
+</li>
+<li><a href="Himpl.html#lab124">Identifying True and False Entailments</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Himpl.html#lab125">More Details</a>
+<div>
+<ul class="doclist">
+<li><a href="Himpl.html#lab126">Proving Entailments by Hand</a>
+
+</li>
+<li><a href="Himpl.html#lab130">Inside the <span class="inlinecode"><span class="id" title="var">xchange</span></span> Tactic</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Himpl.html#lab132">Optional Material</a>
+<div>
+<ul class="doclist">
+<li><a href="Himpl.html#lab133">Proofs of Rules for Entailment</a>
+
+</li>
+<li><a href="Himpl.html#lab137">Historical Notes</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="Triples.html">Structural Reasoning Rules &nbsp;&nbsp; (<i>Triples</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Triples.html#lab138">First Pass</a>
+<div>
+<ul class="doclist">
+<li><a href="Triples.html#lab139">Formalized Syntax of the Programming Language</a>
+
+</li>
+<li><a href="Triples.html#lab144">Formalized Semantics of the Programming Language</a>
+
+</li>
+<li><a href="Triples.html#lab147">Definition of Triples</a>
+
+</li>
+<li><a href="Triples.html#lab148">Structural Rules</a>
+
+</li>
+<li><a href="Triples.html#lab149">Derived Structural Rules</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Triples.html#lab151">More Details</a>
+<div>
+<ul class="doclist">
+<li><a href="Triples.html#lab152">Proof of the Consequence Rule</a>
+
+</li>
+<li><a href="Triples.html#lab153">Proof of the Frame Rule</a>
+
+</li>
+<li><a href="Triples.html#lab154">Proof of the Extraction Rules</a>
+
+</li>
+<li><a href="Triples.html#lab156">Rule for Naming Heaps</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Triples.html#lab158">Optional Material</a>
+<div>
+<ul class="doclist">
+<li><a href="Triples.html#lab159">An Alternative Structural Rule for Existentials</a>
+
+</li>
+<li><a href="Triples.html#lab162">Small-Step Semantics</a>
+
+</li>
+<li><a href="Triples.html#lab163">Equivalence Between Small-Step and Omni-Big-Step</a>
+
+</li>
+<li><a href="Triples.html#lab170">Small-Step-Based Triples</a>
+
+</li>
+<li><a href="Triples.html#lab171">Separation Logic Triples for Quasi-Deterministic Semantics</a>
+
+</li>
+<li><a href="Triples.html#lab176">Historical Notes</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="Rules.html">Reasoning Rules for Term Constructs &nbsp;&nbsp; (<i>Rules</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Rules.html#lab177">First Pass</a>
+<div>
+<ul class="doclist">
+<li><a href="Rules.html#lab178">Rules for Term Constructors</a>
+
+</li>
+<li><a href="Rules.html#lab185">Primitive Arithmetic Operations</a>
+
+</li>
+<li><a href="Rules.html#lab189">Primitive Heap-Manipulating Operations</a>
+
+</li>
+<li><a href="Rules.html#lab194">Program Verification using the Reasoning Rules</a>
+
+</li>
+<li><a href="Rules.html#lab196">Historical Notes</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="Wand.html">The Magic Wand and Other Operators &nbsp;&nbsp; (<i>Wand</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Wand.html#lab197">First Pass</a>
+<div>
+<ul class="doclist">
+<li><a href="Wand.html#lab198">Definition of the Operator <span class="inlinecode"><span class="id" title="var">hforall</span></span></a>
+
+</li>
+<li><a href="Wand.html#lab199">Definition of the Operator <span class="inlinecode"><span class="id" title="var">hor</span></span></a>
+
+</li>
+<li><a href="Wand.html#lab200">Definition of the Operator <span class="inlinecode"><span class="id" title="var">hand</span></span></a>
+
+</li>
+<li><a href="Wand.html#lab201">Definition of the Magic Wand Operator: <span class="inlinecode"><span class="id" title="var">hwand</span></span></a>
+
+</li>
+<li><a href="Wand.html#lab206">Definition of the Magic Wand Operator for Postconditions: <span class="inlinecode"><span class="id" title="var">qwand</span></span></a>
+
+</li>
+<li><a href="Wand.html#lab207">Simplifications of Magic Wands using <span class="inlinecode"><span class="id" title="var">xsimpl</span></span></a>
+
+</li>
+<li><a href="Wand.html#lab208">Summary of All the Separation Logic Operators</a>
+
+</li>
+<li><a href="Wand.html#lab209">The Ramified Frame Rule</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Wand.html#lab210">More Details</a>
+<div>
+<ul class="doclist">
+<li><a href="Wand.html#lab211">Benefits of the Ramified Frame Rule</a>
+
+</li>
+<li><a href="Wand.html#lab212">Some Tempting, But False, Properties of the Magic Wand</a>
+
+</li>
+<li><a href="Wand.html#lab213">Historical Notes</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="WPsem.html">Semantics of Weakest Preconditions &nbsp;&nbsp; (<i>WPsem</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="WPsem.html#lab214">First Pass</a>
+<div>
+<ul class="doclist">
+<li><a href="WPsem.html#lab215">Definition of Weakest Preconditions</a>
+
+</li>
+<li><a href="WPsem.html#lab216">Structural Rules in Weakest-Precondition Style</a>
+
+</li>
+<li><a href="WPsem.html#lab221">Reasoning Rules for Terms in Weakest-Precondition Style</a>
+
+</li>
+<li><a href="WPsem.html#lab229">Historical Notes</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="WPgen.html">Weakest Precondition Generator &nbsp;&nbsp; (<i>WPgen</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="WPgen.html#lab230">First Pass</a>
+<div>
+<ul class="doclist">
+<li><a href="WPgen.html#lab231">The Basic Structure of <span class="inlinecode"><span class="id" title="var">wpgen</span></span></a>
+
+</li>
+<li><a href="WPgen.html#lab232">Step 1: <span class="inlinecode"><span class="id" title="var">wpgen</span></span> as a Recursive Function over Terms</a>
+
+</li>
+<li><a href="WPgen.html#lab233">Step 2: <span class="inlinecode"><span class="id" title="var">wpgen</span></span> Reformulated to Eagerly Match on the Term</a>
+
+</li>
+<li><a href="WPgen.html#lab234">Step 3: <span class="inlinecode"><span class="id" title="var">wpgen</span></span> Reformulated with Auxiliary Definitions</a>
+
+</li>
+<li><a href="WPgen.html#lab235">Step 4: <span class="inlinecode"><span class="id" title="var">wpgen</span></span> Augmented with Support for Structural Rules</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="WPgen.html#lab236">More Details</a>
+<div>
+<ul class="doclist">
+<li><a href="WPgen.html#lab237">Definition of <span class="inlinecode"><span class="id" title="var">wpgen</span></span> for Each Term Construct</a>
+
+</li>
+<li><a href="WPgen.html#lab246">Computing with <span class="inlinecode"><span class="id" title="var">wpgen</span></span></a>
+
+</li>
+<li><a href="WPgen.html#lab257">Optimizing the Readability of <span class="inlinecode"><span class="id" title="var">wpgen</span></span>'s Output</a>
+
+</li>
+<li><a href="WPgen.html#lab263">Extension of <span class="inlinecode"><span class="id" title="var">wpgen</span></span> to Handle Structural Rules</a>
+
+</li>
+<li><a href="WPgen.html#lab268">Implementation of X-tactics</a>
+
+</li>
+<li><a href="WPgen.html#lab275">Reasoning about Local Functions</a>
+
+</li>
+<li><a href="WPgen.html#lab281">Proof Structure and Proof Automation</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="WPgen.html#lab282">Optional Material</a>
+<div>
+<ul class="doclist">
+<li><a href="WPgen.html#lab283">Additional Tactics <span class="inlinecode"><span class="id" title="var">xconseq</span></span> and <span class="inlinecode"><span class="id" title="var">xframe</span></span></a>
+
+</li>
+<li><a href="WPgen.html#lab286">Evaluation of <span class="inlinecode"><span class="id" title="var">wpgen</span></span> Recursively inside Local Functions</a>
+
+</li>
+<li><a href="WPgen.html#lab296">Historical Notes</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="WPsound.html">Soundness of the Weakest Precondition Generator &nbsp;&nbsp; (<i>WPsound</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="WPsound.html#lab297">More Details</a>
+<div>
+<ul class="doclist">
+<li><a href="WPsound.html#lab298">Definition of the Predicate <span class="inlinecode"><span class="id" title="var">formula_sound</span></span></a>
+
+</li>
+<li><a href="WPsound.html#lab299">Soundness for the Case of Sequences</a>
+
+</li>
+<li><a href="WPsound.html#lab300">Soundness for the Other Term Constructs</a>
+
+</li>
+<li><a href="WPsound.html#lab301">Soundness of the Predicate Transformer <span class="inlinecode"><span class="id" title="var">mkstruct</span></span></a>
+
+</li>
+<li><a href="WPsound.html#lab303">Lemmas Capturing Properties of Iterated Substitutions</a>
+
+</li>
+<li><a href="WPsound.html#lab304">Main Induction for the Soundness Proof of <span class="inlinecode"><span class="id" title="var">wpgen</span></span></a>
+
+</li>
+<li><a href="WPsound.html#lab305">Statement of Soundness of <span class="inlinecode"><span class="id" title="var">wpgen</span></span> for Closed Terms</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="WPsound.html#lab306">Optional Material</a>
+<div>
+<ul class="doclist">
+<li><a href="WPsound.html#lab307">Proofs of Properties of Iterated Substitution</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="Affine.html">Affine Separation Logic &nbsp;&nbsp; (<i>Affine</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Affine.html#lab308">First Pass</a>
+<div>
+<ul class="doclist">
+<li><a href="Affine.html#lab309">Motivation for the Discard Rule</a>
+
+</li>
+<li><a href="Affine.html#lab310">Statement of The Discard Rule</a>
+
+</li>
+<li><a href="Affine.html#lab311">Fine-grained Control of Collectable Predicates</a>
+
+</li>
+<li><a href="Affine.html#lab314">The Affine-Top Heap Predicate: <span class="inlinecode">\<span class="id" title="var">GC</span></span></a>
+
+</li>
+<li><a href="Affine.html#lab320">Example Instantiations of <span class="inlinecode"><span class="id" title="var">heap_affine</span></span></a>
+
+</li>
+<li><a href="Affine.html#lab323">Definition of a Partially Affine Separation Logic</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Affine.html#lab328">More Details</a>
+<div>
+<ul class="doclist">
+<li><a href="Affine.html#lab329">Discard Rules in WP Style</a>
+
+</li>
+<li><a href="Affine.html#lab333">Revised Definition of <span class="inlinecode"><span class="id" title="var">mkstruct</span></span></a>
+
+</li>
+<li><a href="Affine.html#lab334">The Tactic <span class="inlinecode"><span class="id" title="var">xaffine</span></span> and the Behavior of <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> on <span class="inlinecode">\<span class="id" title="var">GC</span></span></a>
+
+</li>
+<li><a href="Affine.html#lab335">Tactics for Applying the Discard Rules</a>
+
+</li>
+<li><a href="Affine.html#lab336">Historical Notes</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="Arrays.html">Reasoning about Arrays &nbsp;&nbsp; (<i>Arrays</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Arrays.html#lab337">First Pass</a>
+<div>
+<ul class="doclist">
+<li><a href="Arrays.html#lab338">Large-Footprint Specifications for Array Operations</a>
+
+</li>
+<li><a href="Arrays.html#lab339">Small-Footprint Specifications for Array Operations</a>
+
+</li>
+<li><a href="Arrays.html#lab340">Heap Predicate for Array Segments</a>
+
+</li>
+<li><a href="Arrays.html#lab341">Derived Segment-Based Specifications for Array Operations</a>
+
+</li>
+<li><a href="Arrays.html#lab342">Verification of the Safety of QuickSort</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Arrays.html#lab343">More Details</a>
+<div>
+<ul class="doclist">
+<li><a href="Arrays.html#lab344">Formalization of Sorted Lists</a>
+
+</li>
+<li><a href="Arrays.html#lab345">Formalization of Arrays of Integer Values</a>
+
+</li>
+<li><a href="Arrays.html#lab346">Functional Correctness of Quicksort</a>
+
+</li>
+<li><a href="Arrays.html#lab347">Realization of <span class="inlinecode"><span class="id" title="var">hheader</span></span> and <span class="inlinecode"><span class="id" title="var">hcell</span></span></a>
+
+</li>
+<li><a href="Arrays.html#lab348">Realization of <span class="inlinecode"><span class="id" title="var">hseg</span></span> and <span class="inlinecode"><span class="id" title="var">harray</span></span></a>
+
+</li>
+<li><a href="Arrays.html#lab349">Focus Lemmas for Array Segments</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Arrays.html#lab352">Optional Material</a>
+<div>
+<ul class="doclist">
+<li><a href="Arrays.html#lab353">Semantics of Pointer Arithmetic</a>
+
+</li>
+<li><a href="Arrays.html#lab354">Semantics of Low-Level Block Allocation</a>
+
+</li>
+<li><a href="Arrays.html#lab355">Low-Level Implementation of Arrays</a>
+
+</li>
+<li><a href="Arrays.html#lab356">Verification of Low-Level Operations for Arrays</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Arrays.html#lab357">Appendix</a>
+<div>
+<ul class="doclist">
+<li><a href="Arrays.html#lab358">Verification of the Pivot Function</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="Records.html">Reasoning about Records &nbsp;&nbsp; (<i>Records</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Records.html#lab359">First Pass</a>
+<div>
+<ul class="doclist">
+<li><a href="Records.html#lab360">Representation of Individual Record Fields</a>
+
+</li>
+<li><a href="Records.html#lab361">Representation of Sets of Fields</a>
+
+</li>
+<li><a href="Records.html#lab362">Representation of Records</a>
+
+</li>
+<li><a href="Records.html#lab363">Reasoning about Reads from Record Fields</a>
+
+</li>
+<li><a href="Records.html#lab364">Reasoning about Writes To Record Fields</a>
+
+</li>
+<li><a href="Records.html#lab365">Reasoning about Record Allocation with Initializers</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="Postscript.html">Conclusion and Perspectives &nbsp;&nbsp; (<i>Postscript</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Postscript.html#lab366">Beyond the Scope of This Course</a>
+
+</li>
+<li><a href="Postscript.html#lab367">Tools Leveraging Separation Logic</a>
+
+</li>
+<li><a href="Postscript.html#lab368">Related Courses</a>
+
+</li>
+<li><a href="Postscript.html#lab369">Acknowledgments</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Bib.html">Bibliography &nbsp;&nbsp; (<i>Bib</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Bib.html#lab370">Resources cited in this volume</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="LibSepReference.html">Appendix - The Full Construction &nbsp;&nbsp; (<i>LibSepReference</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="LibSepReference.html#lab371">Imports</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepReference.html#lab372">Extensionality Axioms</a>
+
+</li>
+<li><a href="LibSepReference.html#lab373">Variables</a>
+
+</li>
+<li><a href="LibSepReference.html#lab374">Finite Maps</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepReference.html#lab375">Source Language</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepReference.html#lab376">Syntax</a>
+
+</li>
+<li><a href="LibSepReference.html#lab377">Coq Tweaks</a>
+
+</li>
+<li><a href="LibSepReference.html#lab378">Values and Substitutions</a>
+
+</li>
+<li><a href="LibSepReference.html#lab379">Small-Step Semantics</a>
+
+</li>
+<li><a href="LibSepReference.html#lab380">Omni-Big-Step Semantics of primitive operations</a>
+
+</li>
+<li><a href="LibSepReference.html#lab381">Omni-Big-Step Semantics</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepReference.html#lab382">Heap Predicates</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepReference.html#lab383">Hprop and Entailment</a>
+
+</li>
+<li><a href="LibSepReference.html#lab384">Definition of Heap Predicates</a>
+
+</li>
+<li><a href="LibSepReference.html#lab385">Basic Properties of Separation Logic Operators</a>
+
+</li>
+<li><a href="LibSepReference.html#lab399">Properties of <span class="inlinecode"><span class="id" title="var">haffine</span></span></a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepReference.html#lab400">Reasoning Rules</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepReference.html#lab401">Definition of Separation Logic Triples.</a>
+
+</li>
+<li><a href="LibSepReference.html#lab402">Soundness of Triples w.r.t. the Small-Step Semantics</a>
+
+</li>
+<li><a href="LibSepReference.html#lab403">Structural Properties of the <span class="inlinecode"><span class="id" title="tactic">eval</span></span> Predicate</a>
+
+</li>
+<li><a href="LibSepReference.html#lab404">Structural Rules</a>
+
+</li>
+<li><a href="LibSepReference.html#lab405">Rules for Terms</a>
+
+</li>
+<li><a href="LibSepReference.html#lab406">Rules for Heap-Manipulating Primitive Operations</a>
+
+</li>
+<li><a href="LibSepReference.html#lab407">Rules for Other Primitive Operations</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepReference.html#lab410">WP Generator</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepReference.html#lab411">Definition of Context as List of Bindings</a>
+
+</li>
+<li><a href="LibSepReference.html#lab412">Multi-Substitution</a>
+
+</li>
+<li><a href="LibSepReference.html#lab415">Definition of <span class="inlinecode"><span class="id" title="var">wpgen</span></span></a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepReference.html#lab420">Practical Proofs</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepReference.html#lab421">Lemmas for Tactics to Manipulate <span class="inlinecode"><span class="id" title="var">wpgen</span></span> Formulae</a>
+
+</li>
+<li><a href="LibSepReference.html#lab422">Tactics to Manipulate <span class="inlinecode"><span class="id" title="var">wpgen</span></span> Formulae</a>
+
+</li>
+<li><a href="LibSepReference.html#lab423">Additional Tooling for <span class="inlinecode"><span class="id" title="var">xapp</span></span></a>
+
+</li>
+<li><a href="LibSepReference.html#lab424">Notations for Triples and <span class="inlinecode"><span class="id" title="var">wpgen</span></span></a>
+
+</li>
+<li><a href="LibSepReference.html#lab425">Notation for Concrete Terms</a>
+
+</li>
+<li><a href="LibSepReference.html#lab426">Scopes, Coercions and Notations for Concrete Programs</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepReference.html#lab427">Additional Separation Logic Operators</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepReference.html#lab428">Disjunction: Definition and Properties of <span class="inlinecode"><span class="id" title="var">hor</span></span></a>
+
+</li>
+<li><a href="LibSepReference.html#lab429">Conjunction: Definition and Properties of <span class="inlinecode"><span class="id" title="var">hand</span></span></a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepReference.html#lab430">Generalization to N-ary Functions</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepReference.html#lab431">Smart Constructors for N-ary Functions and Applications</a>
+
+</li>
+<li><a href="LibSepReference.html#lab432">Evaluation Rules for N-ary Constructs</a>
+
+</li>
+<li><a href="LibSepReference.html#lab433">Tooling for N-ary Functions and Applications</a>
+
+</li>
+<li><a href="LibSepReference.html#lab434">Implementation of the Tactic <span class="inlinecode"><span class="id" title="var">xwp</span></span></a>
+
+</li>
+<li><a href="LibSepReference.html#lab435">Specification of Array Operations</a>
+
+</li>
+<li><a href="LibSepReference.html#lab436">Specification of Record Operations</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepReference.html#lab444">Demo Programs</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="LibSepFmap.html">Appendix - Finite Maps &nbsp;&nbsp; (<i>LibSepFmap</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="LibSepFmap.html#lab451">Representation of Finite Maps</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepFmap.html#lab452">Representation of Potentially-Infinite Maps as Partial Functions</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab456">Representation of Finite Maps as Dependent Pairs</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab459">Predicates on Finite Maps</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepFmap.html#lab460">Poperties of Operations on Finite Maps</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepFmap.html#lab461">Equality</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab462">Domain</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab463">Disjoint and Domain</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab464">Disjointness</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab465">Union</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab466">Compatibility</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab467">Read</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab468">Update</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab469">Removal</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepFmap.html#lab470">Tactics for Finite Maps</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepFmap.html#lab471">Tactic <span class="inlinecode"><span class="id" title="var">disjoint</span></span> for proving disjointness results</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab472">Tactic <span class="inlinecode"><span class="id" title="var">rew_map</span></span> for Normalizing Expressions</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab473">Tactic <span class="inlinecode"><span class="id" title="var">fmap_eq</span></span> for Proving Equalities</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepFmap.html#lab474">Existence of Fresh Locations</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepFmap.html#lab475">Consecutive Locations</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab476">Existence of Fresh Locations</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab477">Existence of a Smallest Fresh Locations</a>
+
+</li>
+<li><a href="LibSepFmap.html#lab478">Existence of Nonempty Heaps</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="LibSepVar.html">Appendix - Program Variables &nbsp;&nbsp; (<i>LibSepVar</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="LibSepVar.html#lab479">Representation of Program Variables</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepVar.html#lab480">Representation of Variables</a>
+
+</li>
+<li><a href="LibSepVar.html#lab481">Tactic <span class="inlinecode"><span class="id" title="var">case_var</span></span></a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepVar.html#lab482">Representation of List of Variables</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepVar.html#lab483">Definition of Distinct Variables</a>
+
+</li>
+<li><a href="LibSepVar.html#lab484">Generation of <span class="inlinecode"><span class="id" title="var">n</span></span> Distinct Variables</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepVar.html#lab485">Notation for Program Variables</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepVar.html#lab486">Program Variables Expressed Using Definitions</a>
+
+</li>
+<li><a href="LibSepVar.html#lab487">Program Variables Expressed Using Notation, with a Quote Symbol</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepVar.html#lab488">Optional Material</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepVar.html#lab489">Bonuse: the Tactic <span class="inlinecode"><span class="id" title="var">var_neq</span></span></a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="LibSepSimpl.html">Appendix - Simplification Tactic for Entailments &nbsp;&nbsp; (<i>LibSepSimpl</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="LibSepSimpl.html#lab490">A Functor for Separation Logic Entailment</a>
+
+</li>
+<li><a href="LibSepSimpl.html#lab491">Assumptions of the functor</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepSimpl.html#lab492">Operators</a>
+
+</li>
+<li><a href="LibSepSimpl.html#lab493">Notation</a>
+
+</li>
+<li><a href="LibSepSimpl.html#lab494">Properties Assumed by the Functor</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepSimpl.html#lab495">Body of the Functor</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepSimpl.html#lab496">Properties of <span class="inlinecode"><span class="id" title="var">himpl</span></span></a>
+
+</li>
+<li><a href="LibSepSimpl.html#lab497">Properties of <span class="inlinecode"><span class="id" title="var">qimpl</span></span></a>
+
+</li>
+<li><a href="LibSepSimpl.html#lab498">Properties of <span class="inlinecode"><span class="id" title="var">hstar</span></span></a>
+
+</li>
+<li><a href="LibSepSimpl.html#lab499">Representation Predicates</a>
+
+</li>
+<li><a href="LibSepSimpl.html#lab500"><span class="inlinecode"><span class="id" title="var">rew_heap</span></span> Tactic to Normalize Expressions with <span class="inlinecode"><span class="id" title="var">hstar</span></span></a>
+
+</li>
+<li><a href="LibSepSimpl.html#lab501">Auxiliary Tactics Used by <span class="inlinecode"><span class="id" title="var">xpull</span></span> and <span class="inlinecode"><span class="id" title="var">xsimpl</span></span></a>
+
+</li>
+<li><a href="LibSepSimpl.html#lab502">Tactics <span class="inlinecode"><span class="id" title="var">xsimpl</span></span> and <span class="inlinecode"><span class="id" title="var">xpull</span></span> for Heap Entailments</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepSimpl.html#lab516">Demos</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="LibSepMinimal.html">Appendix - Minimalistic Soundness Proof &nbsp;&nbsp; (<i>LibSepMinimal</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="LibSepMinimal.html#lab525">Source Language</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepMinimal.html#lab526">Syntax</a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab527">Semantics</a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab528">Definition of Omni-Big-Step Semantics</a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab529">Automation for Heap Equality and Heap Disjointness</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepMinimal.html#lab530">Heap Predicates and Entailment</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepMinimal.html#lab531">Extensionality Axioms</a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab532">Core Heap Predicates</a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab533">Entailment</a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab534">Properties of <span class="inlinecode"><span class="id" title="var">hstar</span></span></a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab535">Properties of <span class="inlinecode"><span class="id" title="var">hpure</span></span></a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab536">Properties of <span class="inlinecode"><span class="id" title="var">hexists</span></span></a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab537">Properties of <span class="inlinecode"><span class="id" title="var">hforall</span></span></a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab538">Properties of <span class="inlinecode"><span class="id" title="var">hsingle</span></span></a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab539">Basic Tactics for Simplifying Entailments</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepMinimal.html#lab540">Separation Logic</a>
+<div>
+<ul class="doclist">
+<li><a href="LibSepMinimal.html#lab541">Definition of Separation Logic triples</a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab542">Key Properties of Omni-Big-Step Semantics</a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab543">Structural Rules</a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab544">Reasoning Rules for Terms</a>
+
+</li>
+<li><a href="LibSepMinimal.html#lab545">Specification of Primitive Operations</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="LibSepMinimal.html#lab546">Bonus: Example Proof</a>
+
+</li>
+</ul>
+</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link href="../../common/css/sf.css" rel="stylesheet" type="text/css" />
+<title>Table of contents</title>
+<link href="../../common/jquery-ui/jquery-ui.css" rel="stylesheet">
+<script src="../../common/jquery-ui/external/jquery/jquery.js"></script>
+<script src="../../common/jquery-ui/jquery-ui.js"></script>
+<script src="../../common/toggleproofs.js"></script>
+<link href="../../common/css/vfa.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../common/slides.js"></script>
+<link href="../../common/css/slides.css" rel="stylesheet" type="text/css"/>
+<link rel="icon" href="/jscoq/node_modules/jscoq/frontend/classic/images/favicon.png">
+</head>
+
+<body><script>
+$( function() {
+    var icons = {
+      header: "ui-icon-circle-arrow-e",
+      activeHeader: "ui-icon-circle-arrow-s"
+    };
+
+    $("#accordion").accordion({
+      collapsible : true,
+      active : false,
+      icons : icons,
+      heightStyle : 'content'
+    });
+
+    // Enable navigation links in section headers
+    $('#accordion').each(function() {
+      this.addEventListener('click', ev => {
+        if ($(ev.target).closest('a').length > 0) ev.stopPropagation();
+      }, {capture: true});
+    });
+  } );
+</script>
+
+
+<div id="page">
+
+<div id="header">
+<div id='logoinheader'><a href='https://softwarefoundations.cis.upenn.edu'>
+<img src='../../common/media/image/sf_logo_sm.png' alt='Software Foundations Logo'></a></div>
+<div class='booktitleinheader'><a href='index.html'>Volume 3: Verified Functional Algorithms</a></div>
+<ul id='menu'>
+   <li class='section_name'><a href='toc.html'>Table of Contents</a></li>
+   <li class='section_name'><a href='coqindex.html'>Index</a></li>
+   <li class='section_name'><a href='deps.html'>Roadmap</a></li>
+</ul>
+</div>
+</div>
+
+<div id="main">
+
+<div id="toc">
+<div id="accordion">
+<h2><a href="Preface.html">Preface</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Preface.html#lab1">Welcome</a>
+
+</li>
+<li><a href="Preface.html#lab2">Practicalities</a>
+<div>
+<ul class="doclist">
+<li><a href="Preface.html#lab3">Chapter Dependencies</a>
+
+</li>
+<li><a href="Preface.html#lab4">System Requirements</a>
+
+</li>
+<li><a href="Preface.html#lab5">Exercises</a>
+
+</li>
+<li><a href="Preface.html#lab6">Downloading the Coq Files</a>
+
+</li>
+<li><a href="Preface.html#lab7">Lecture Videos</a>
+
+</li>
+<li><a href="Preface.html#lab8">For Instructors and Contributors</a>
+
+</li>
+<li><a href="Preface.html#lab9">Recommended Citation Format</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Preface.html#lab10">Thanks</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Perm.html">Basic Techniques for Comparisons and Permutations &nbsp;&nbsp; (<i>Perm</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Perm.html#lab11">The Less-Than Order on the Natural Numbers</a>
+
+</li>
+<li><a href="Perm.html#lab12">Swapping</a>
+<div>
+<ul class="doclist">
+<li><a href="Perm.html#lab14">Reflection</a>
+
+</li>
+<li><a href="Perm.html#lab18">A Tactic for Boolean Destruction</a>
+
+</li>
+<li><a href="Perm.html#lab19">Finishing the <span class="inlinecode"><span class="id" title="var">maybe_swap</span></span> Proof</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Perm.html#lab21">Permutations</a>
+<div>
+<ul class="doclist">
+<li><a href="Perm.html#lab23">Correctness of <span class="inlinecode"><span class="id" title="var">maybe_swap</span></span></a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Perm.html#lab25">An Inversion Tactic</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Sort.html">Insertion Sort &nbsp;&nbsp; (<i>Sort</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Sort.html#lab26">The Insertion-Sort Program</a>
+
+</li>
+<li><a href="Sort.html#lab27">Specification of Correctness</a>
+
+</li>
+<li><a href="Sort.html#lab29">Proof of Correctness</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Multiset.html">Insertion Sort Verified With Multisets &nbsp;&nbsp; (<i>Multiset</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Multiset.html#lab35">Multisets</a>
+
+</li>
+<li><a href="Multiset.html#lab36">Specification of Sorting</a>
+
+</li>
+<li><a href="Multiset.html#lab38">Verification of Insertion Sort</a>
+
+</li>
+<li><a href="Multiset.html#lab40">Equivalence of Permutation and Multiset Specifications</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="BagPerm.html">Insertion Sort With Bags &nbsp;&nbsp; (<i>BagPerm</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="BagPerm.html#lab44">Correctness</a>
+
+</li>
+<li><a href="BagPerm.html#lab48">Permutations and Multisets</a>
+
+</li>
+<li><a href="BagPerm.html#lab54">The Main Theorem: Equivalence of Multisets and Permutations</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Selection.html">Selection Sort &nbsp;&nbsp; (<i>Selection</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Selection.html#lab55">The Selection-Sort Program</a>
+
+</li>
+<li><a href="Selection.html#lab60">Proof of Correctness</a>
+
+</li>
+<li><a href="Selection.html#lab63">Recursive Functions That are Not Structurally Recursive</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Merge.html">Merge Sort, With Specification and Proof of Correctness &nbsp;&nbsp; (<i>Merge</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><div>
+<ul class="doclist">
+<li><a href="Merge.html#lab66">Split and its properties</a>
+
+</li>
+<li><a href="Merge.html#lab68">Defining Merge</a>
+
+</li>
+<li><a href="Merge.html#lab69">Defining Mergesort</a>
+
+</li>
+<li><a href="Merge.html#lab70">Correctness: Sortedness</a>
+
+</li>
+<li><a href="Merge.html#lab74">Correctness: Permutation</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="Maps.html">Total and Partial Maps &nbsp;&nbsp; (<i>Maps</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Maps.html#lab77">Total Maps</a>
+
+</li>
+<li><a href="Maps.html#lab85">Partial Maps</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="SearchTree.html">Binary Search Trees &nbsp;&nbsp; (<i>SearchTree</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="SearchTree.html#lab87">BST Implementation</a>
+
+</li>
+<li><a href="SearchTree.html#lab92">BST Invariant</a>
+
+</li>
+<li><a href="SearchTree.html#lab97">Correctness of BST Operations</a>
+
+</li>
+<li><a href="SearchTree.html#lab103">Converting a BST to a List</a>
+<div>
+<ul class="doclist">
+<li><a href="SearchTree.html#lab105">Part 1: Same Bindings</a>
+
+</li>
+<li><a href="SearchTree.html#lab112">Part 2: Sorted (Advanced)</a>
+
+</li>
+<li><a href="SearchTree.html#lab114">Part 3: No Duplicates (Advanced and Optional)</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="SearchTree.html#lab116">A Faster <span class="inlinecode"><span class="id" title="var">elements</span></span> Implementation</a>
+
+</li>
+<li><a href="SearchTree.html#lab119">An Algebraic Specification of <span class="inlinecode"><span class="id" title="var">elements</span></span></a>
+
+</li>
+<li><a href="SearchTree.html#lab122">Model-based Specifications</a>
+
+</li>
+<li><a href="SearchTree.html#lab134">Efficiency of Search Trees</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="ADT.html">Abstract Data Types &nbsp;&nbsp; (<i>ADT</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="ADT.html#lab138">The Table ADT</a>
+
+</li>
+<li><a href="ADT.html#lab139">Implementing <span class="inlinecode"><span class="id" title="var">Table</span></span> with Functions</a>
+
+</li>
+<li><a href="ADT.html#lab141">Implementing <span class="inlinecode"><span class="id" title="var">Table</span></span> with Lists</a>
+
+</li>
+<li><a href="ADT.html#lab142">Implementing <span class="inlinecode"><span class="id" title="var">Table</span></span> with BSTs</a>
+
+</li>
+<li><a href="ADT.html#lab143">Tables with an <span class="inlinecode"><span class="id" title="var">elements</span></span> Operation</a>
+<div>
+<ul class="doclist">
+<li><a href="ADT.html#lab144">A First Attempt at <span class="inlinecode"><span class="id" title="var">ETable</span></span></a>
+
+</li>
+<li><a href="ADT.html#lab146">A Revised <span class="inlinecode"><span class="id" title="var">ETable</span></span></a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="ADT.html#lab149">Encapsulation with the Coq Module System (Advanced)</a>
+
+</li>
+<li><a href="ADT.html#lab150">Model-based Specification</a>
+
+</li>
+<li><a href="ADT.html#lab153">Summary of ADT Verification</a>
+
+</li>
+<li><a href="ADT.html#lab154">Representation Invariants and Subset Types</a>
+<div>
+<ul class="doclist">
+<li><a href="ADT.html#lab155">Example: The Even Naturals</a>
+
+</li>
+<li><a href="ADT.html#lab157">Defining Subset Types</a>
+
+</li>
+<li><a href="ADT.html#lab158">Using Subset Types to Enforce the BST Invariant</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="Extract.html">Running Coq Programs in OCaml &nbsp;&nbsp; (<i>Extract</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Extract.html#lab160">Extraction</a>
+
+</li>
+<li><a href="Extract.html#lab161">Lightweight Extraction to <span class="inlinecode"><span class="id" title="var">int</span></span></a>
+
+</li>
+<li><a href="Extract.html#lab162">Insertion Sort, Extracted</a>
+
+</li>
+<li><a href="Extract.html#lab164">Binary Search Trees, Extracted</a>
+
+</li>
+<li><a href="Extract.html#lab167">Performance Tests</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Redblack.html">Red-Black Trees &nbsp;&nbsp; (<i>Redblack</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Redblack.html#lab168">Implementation</a>
+
+</li>
+<li><a href="Redblack.html#lab169">Case-Analysis Automation</a>
+
+</li>
+<li><a href="Redblack.html#lab170">The BST Invariant</a>
+
+</li>
+<li><a href="Redblack.html#lab172">Verification</a>
+
+</li>
+<li><a href="Redblack.html#lab174">Efficiency</a>
+
+</li>
+<li><a href="Redblack.html#lab176">Performance of Extracted Code</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Trie.html">Number Representations and Efficient Lookup Tables &nbsp;&nbsp; (<i>Trie</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Trie.html#lab177">LogN Penalties in Functional Programming</a>
+
+</li>
+<li><a href="Trie.html#lab178">A Simple Program That's Waaaaay Too Slow.</a>
+
+</li>
+<li><a href="Trie.html#lab179">Efficient Positive Numbers</a>
+<div>
+<ul class="doclist">
+<li><a href="Trie.html#lab183">Coq's Integer Type, <span class="inlinecode"><span class="id" title="var">Z</span></span></a>
+
+</li>
+<li><a href="Trie.html#lab184">From <span class="inlinecode"><span class="id" title="var">N</span>×<span class="id" title="var">N</span>×<span class="id" title="var">N</span></span> to <span class="inlinecode"><span class="id" title="var">N</span>×<span class="id" title="var">N</span>×<span class="id" title="var">logN</span></span></a>
+
+</li>
+<li><a href="Trie.html#lab185">From <span class="inlinecode"><span class="id" title="var">N</span>×<span class="id" title="var">N</span>×<span class="id" title="var">logN</span></span> to <span class="inlinecode"><span class="id" title="var">N</span>×<span class="id" title="var">logN</span>×<span class="id" title="var">logN</span></span></a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Trie.html#lab186">Tries: Efficient Lookup Tables on Positive Binary Numbers</a>
+<div>
+<ul class="doclist">
+<li><a href="Trie.html#lab187">From <span class="inlinecode"><span class="id" title="var">N</span>×<span class="id" title="var">logN</span>×<span class="id" title="var">logN</span></span> to <span class="inlinecode"><span class="id" title="var">N</span>×<span class="id" title="var">logN</span></span></a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Trie.html#lab189">Proving the Correctness of Trie Tables</a>
+<div>
+<ul class="doclist">
+<li><a href="Trie.html#lab190">Lemmas About the Relation Between <span class="inlinecode"><span class="id" title="var">lookup</span></span> and <span class="inlinecode"><span class="id" title="var">insert</span></span></a>
+
+</li>
+<li><a href="Trie.html#lab194">Bijection Between <span class="inlinecode"><span class="id" title="var">positive</span></span> and <span class="inlinecode"><span class="id" title="var">nat</span></span>.</a>
+
+</li>
+<li><a href="Trie.html#lab196">Proving That Tries are a "Table" ADT.</a>
+
+</li>
+<li><a href="Trie.html#lab201">Sanity Check</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Trie.html#lab202">Conclusion</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Priqueue.html">Priority Queues &nbsp;&nbsp; (<i>Priqueue</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Priqueue.html#lab203">Module Signature</a>
+
+</li>
+<li><a href="Priqueue.html#lab204">Implementation</a>
+<div>
+<ul class="doclist">
+<li><a href="Priqueue.html#lab205">Some Preliminaries</a>
+
+</li>
+<li><a href="Priqueue.html#lab207">The Program</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Priqueue.html#lab208">Predicates on Priority Queues</a>
+<div>
+<ul class="doclist">
+<li><a href="Priqueue.html#lab209">The Representation Invariant</a>
+
+</li>
+<li><a href="Priqueue.html#lab210">Sanity Checks on the Abstraction Relation</a>
+
+</li>
+<li><a href="Priqueue.html#lab211">Characterizations of the Operations on Queues</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+</ul>
+</div>
+<h2><a href="Binom.html">Binomial Queues &nbsp;&nbsp; (<i>Binom</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Binom.html#lab213">Required Reading</a>
+
+</li>
+<li><a href="Binom.html#lab214">The Program</a>
+
+</li>
+<li><a href="Binom.html#lab215">Characterization Predicates</a>
+
+</li>
+<li><a href="Binom.html#lab216">Proof of Algorithm Correctness</a>
+<div>
+<ul class="doclist">
+<li><a href="Binom.html#lab217">Various Functions Preserve the Representation Invariant</a>
+
+</li>
+<li><a href="Binom.html#lab224">The Abstraction Relation</a>
+
+</li>
+<li><a href="Binom.html#lab226">Sanity Checks on the Abstraction Relation</a>
+
+</li>
+<li><a href="Binom.html#lab232">Various Functions Preserve the Abstraction Relation</a>
+
+</li>
+<li><a href="Binom.html#lab235">Optional Exercises</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Binom.html#lab242">Measurement.</a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Decide.html">Programming with Decision Procedures &nbsp;&nbsp; (<i>Decide</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Decide.html#lab244">Using <span class="inlinecode"><span class="id" title="var">reflect</span></span> to characterize decision procedures</a>
+
+</li>
+<li><a href="Decide.html#lab245">Using <span class="inlinecode"><span class="id" title="var">sumbool</span></span> to Characterize Decision Procedures</a>
+<div>
+<ul class="doclist">
+<li><a href="Decide.html#lab246"><span class="inlinecode"><span class="id" title="var">sumbool</span></span> in the Coq Standard Library</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Decide.html#lab248">Decidability and Computability</a>
+
+</li>
+<li><a href="Decide.html#lab249">Opacity of <span class="inlinecode"><span class="id" title="keyword">Qed</span></span></a>
+
+</li>
+<li><a href="Decide.html#lab251">Advantages and Disadvantages of <span class="inlinecode"><span class="id" title="var">reflect</span></span> Versus <span class="inlinecode"><span class="id" title="var">sumbool</span></span></a>
+
+</li>
+</ul>
+</div>
+<h2><a href="Color.html">Graph Coloring &nbsp;&nbsp; (<i>Color</i>)</a></h2>
+<div>
+<ul class="doclist">
+<li><a href="Color.html#lab252">Preliminaries: Representing Graphs</a>
+
+</li>
+<li><a href="Color.html#lab253">Lemmas About Sets and Maps</a>
+<div>
+<ul class="doclist">
+<li><a href="Color.html#lab254">equivlistA</a>
+
+</li>
+<li><a href="Color.html#lab255">SortA_equivlistA_eqlistA</a>
+
+</li>
+<li><a href="Color.html#lab256">S.remove and S.elements</a>
+
+</li>
+<li><a href="Color.html#lab258">Lists of (key,value) Pairs</a>
+
+</li>
+<li><a href="Color.html#lab261">Cardinality</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Color.html#lab268">Now Begins the Graph Coloring Program</a>
+<div>
+<ul class="doclist">
+<li><a href="Color.html#lab269">Some Proofs in Support of Termination</a>
+
+</li>
+<li><a href="Color.html#lab272">The Rest of the Algorithm</a>
+
+</li>
+</ul>
+</div>
+
+</li>
+<li><a href="Color.html#lab273">Proof of Correctness of the Algorithm.</a>
+
+</li>
+<li><a href="Color.html#lab277">Trying Out the Algorithm on an Actual Test Case</a>
+
+</li>
+</ul>
+</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+</body>
+</html>

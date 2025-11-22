@@ -1,0 +1,348 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link href="../sf/common/css/sf.css" rel="stylesheet" type="text/css" />
+<title>MonadT</title>
+<link href="../sf/common/jquery-ui/jquery-ui.css" rel="stylesheet">
+<script src="../sf/common/jquery-ui/external/jquery/jquery.js"></script>
+<script src="../sf/common/jquery-ui/jquery-ui.js"></script>
+<script src="../sf/common/toggleproofs.js"></script>
+<link href="../sf/common/css/lf.css" rel="stylesheet" type="text/css"/>
+
+<script src="../sf/common/jscoq.js" type="module"></script>
+<script src="/jscoq/node_modules/jscoq/dist/frontend/index.js" type="module"></script>
+<link href="../sf/common/css/jscoq.css" rel="stylesheet" type="text/css" />
+<link href="/jscoq/node_modules/jscoq/dist/frontend/index.css" rel="stylesheet" type="text/css" />
+<link rel="icon" href="/jscoq/node_modules/jscoq/frontend/classic/images/favicon.png">
+</head>
+
+<body>
+
+<div id="page">
+
+<div id="header">
+<div id='logoinheader'><a href='https://softwarefoundations.cis.upenn.edu'>
+<img src='../sf/common/media/image/sf_logo_sm.png' alt='Software Foundations Logo'></a></div>
+<div class='booktitleinheader'><a href='index.html'>Volume 7: Reasoning about Interactive Programs</a></div>
+<ul id='menu'>
+   <li class='section_name'><a href='toc.html'>Table of Contents</a></li>
+   <li class='section_name'><a href='coqindex.html'>Index</a></li>
+</ul>
+</div>
+
+<div id="main">
+
+<h1 class="libtitle">MonadT</h1>
+
+
+
+
+
+
+<div class="code">
+<span class="id" title="keyword">From</span> <span class="id" title="var">FSV</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span><br/>
+&nbsp;&nbsp;<span class="id" title="var">Monads</span>.<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="var">Monad</span>.<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="var">MonadLawsEqM</span>.<br/>
+<span class="id" title="keyword">Import</span> <span class="id" title="var">MonadNotation</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<hr/>
+ <a id="lab1"></a><h1 class="section">Monad Transformers</h1>
+
+<div class="paragraph"> </div>
+
+ We have previously seen that to a first approximation,
+   ignoring loops for now, an imperative language such as
+   Imp can be modelled as a computation in the state monad,
+   that is a function of initial states to pairs of values
+   and final state <span class="inlinecode">:</span> <span class="inlinecode">[⋅]</span> <span class="inlinecode">:</span> <span class="inlinecode"><span class="id" title="var">Imp</span></span> <span class="inlinecode">→</span> <span class="inlinecode">(<span class="id" title="var">mem</span></span> <span class="inlinecode">→</span> <span class="inlinecode">(<span class="id" title="var">mem</span></span> <span class="inlinecode">×</span> <span class="inlinecode"><span class="id" title="var">X</span>))</span>.
+
+<div class="paragraph"> </div>
+
+   Assuming we had an operation susceptible to fail dynamically,
+   division for instance, we need to revise our copy. We have
+   seen that a suitable monad for failure is the <span class="inlinecode"><a class="idref" href="http://coq.inria.fr/doc/V8.20.0/stdlib//Coq.Init.Datatypes.html#option"><span class="id" title="inductive">option</span></a></span> monad.
+   We hence might want to devise a new monad as domain of computation:
+   one that can interact with a state and fail.
+   Some quick thinking suggests one possible solution:
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">state_fail</span> <span class="id" title="var">S</span> <span class="id" title="var">T</span> := <span class="id" title="var">S</span> → <span class="id" title="var">option</span> (<span class="id" title="var">S</span> × <span class="id" title="var">T</span>).<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+  We now are back on our well paved road: we can define <span class="inlinecode"><span class="id" title="method">ret</span></span> and <span class="inlinecode"><span class="id" title="method">bind</span></span>,
+  the equivalence of computations <span class="inlinecode"><span class="id" title="var">eqM</span></span>, and prove the laws...
+
+<div class="paragraph"> </div>
+
+  It feels however quite frustrating:
+  1. We need to design from scratch a new domain for every combination of effects
+  we may want to consider;
+  2. In general, one might still want to manipulate computations that cannot fail as
+  values in the <span class="inlinecode"><span class="id" title="var">state</span></span> monad: how can we make both worlds to interact?
+
+<div class="paragraph"> </div>
+
+  Monad transformers are one of the easiest answers to this problem: rather than
+  define a structure of computations emitting a set of effects, we explain how
+  to <i>add</i> an effect to an arbitrary computation.
+
+<div class="paragraph"> </div>
+
+ A monad transformer is hence further parameterized by the monad it transforms
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <span class="id" title="var">monT</span> : <span class="id" title="keyword">Type</span> := (<span class="id" title="keyword">Type</span> → <span class="id" title="keyword">Type</span>) → <span class="id" title="keyword">Type</span> → <span class="id" title="keyword">Type</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+When transforming a monad, it must indeed create a new one!
+</div>
+<div class="code">
+<span class="id" title="keyword">Class</span> <span class="id" title="var">MonadTM</span> (<span class="id" title="var">MT</span> : <span class="id" title="var">monT</span>) : <span class="id" title="keyword">Type</span> :=<br/>
+&nbsp;&nbsp;{<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">liftMonad</span> :: <span class="id" title="keyword">∀</span> (<span class="id" title="var">M</span> : <span class="id" title="keyword">Type</span> → <span class="id" title="keyword">Type</span>) `{<span class="id" title="var">MM</span>: <span class="id" title="var">Monad</span> <span class="id" title="var">M</span>}, <span class="id" title="var">Monad</span> (<span class="id" title="var">MT</span> <span class="id" title="var">M</span>)<br/>
+&nbsp;&nbsp;}.<br/>
+<span class="id" title="keyword">Existing Instance</span> <span class="id" title="var">liftMonad</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+By virtue of being a monad, it must know how to embed pure values.
+   But we ask further that it knows how to embed computations in the
+   underlying monad.
+
+</div>
+<div class="code">
+<span class="id" title="keyword">Class</span> <span class="id" title="var">MonadT</span> (<span class="id" title="var">MT</span> : <span class="id" title="var">monT</span>) : <span class="id" title="keyword">Type</span> :=<br/>
+&nbsp;&nbsp;{<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">lift</span> : <span class="id" title="keyword">∀</span> (<span class="id" title="var">M</span> : <span class="id" title="keyword">Type</span> → <span class="id" title="keyword">Type</span>) `{<span class="id" title="var">MM</span>: <span class="id" title="var">Monad</span> <span class="id" title="var">M</span>}, <span class="id" title="keyword">∀</span> (<span class="id" title="var">T</span> : <span class="id" title="keyword">Type</span>), <span class="id" title="var">M</span> <span class="id" title="var">T</span> → <span class="id" title="var">MT</span> <span class="id" title="var">M</span> <span class="id" title="var">T</span> ;<br/>
+&nbsp;&nbsp;}.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+From the underneath equivalence it must define its own...
+</div>
+<div class="code">
+<span class="id" title="keyword">Class</span> <span class="id" title="var">MonadTEqM</span> (<span class="id" title="var">MT</span> : <span class="id" title="var">monT</span>) : <span class="id" title="keyword">Type</span> :=<br/>
+&nbsp;&nbsp;{<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">liftEqM</span> :: <span class="id" title="keyword">∀</span> (<span class="id" title="var">M</span> : <span class="id" title="keyword">Type</span> → <span class="id" title="keyword">Type</span>) `{<span class="id" title="var">EqM</span> <span class="id" title="var">M</span>}, <span class="id" title="var">EqM</span> (<span class="id" title="var">MT</span> <span class="id" title="var">M</span>);<br/>
+&nbsp;&nbsp;}.<br/>
+<span class="id" title="keyword">Existing Instance</span> <span class="id" title="var">liftEqM</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+... that must form an equivalence relation...
+</div>
+<div class="code">
+<span class="id" title="keyword">Class</span> <span class="id" title="var">MonadTEqMEquiv</span> (<span class="id" title="var">MT</span> : <span class="id" title="var">monT</span>) `{<span class="id" title="var">MonadTEqM</span> <span class="id" title="var">MT</span>} : <span class="id" title="keyword">Type</span> :=<br/>
+&nbsp;&nbsp;{<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">liftEqMequiv</span> :: <span class="id" title="keyword">∀</span> (<span class="id" title="var">M</span> : <span class="id" title="keyword">Type</span> → <span class="id" title="keyword">Type</span>) `{<span class="id" title="var">MM</span>: <span class="id" title="var">Monad</span> <span class="id" title="var">M</span>} `{<span class="id" title="var">eqM</span> : <span class="id" title="var">EqM</span> <span class="id" title="var">M</span>} `{<span class="id" title="var">equivM</span> : <span class="id" title="var">EqMEquivalence</span> <span class="id" title="var">M</span>},<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">EqMEquivalence</span> (<span class="id" title="var">MT</span> <span class="id" title="var">M</span>);<br/>
+&nbsp;&nbsp;}.<br/>
+<span class="id" title="keyword">Existing Instance</span> <span class="id" title="var">liftEqMequiv</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+... such that the monadic laws are valid (assuming the underlying monad satisfies them of course!)
+</div>
+<div class="code">
+<span class="id" title="keyword">Class</span> <span class="id" title="var">MonadTLaws</span> (<span class="id" title="var">MT</span> : <span class="id" title="var">monT</span>) `{<span class="id" title="var">MonadTM</span> <span class="id" title="var">MT</span>} `{<span class="id" title="var">MonadTEqM</span> <span class="id" title="var">MT</span>} : <span class="id" title="keyword">Type</span> :=<br/>
+&nbsp;&nbsp;{<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">liftML</span> :: <span class="id" title="keyword">∀</span> (<span class="id" title="var">M</span> : <span class="id" title="keyword">Type</span> → <span class="id" title="keyword">Type</span>) `{<span class="id" title="var">MM</span>: <span class="id" title="var">Monad</span> <span class="id" title="var">M</span>} `{<span class="id" title="var">eqM</span> : <span class="id" title="var">EqM</span> <span class="id" title="var">M</span>}<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`{<span class="id" title="var">equivM</span> : @<span class="id" title="var">EqMEquivalence</span> <span class="id" title="var">M</span> <span class="id" title="var">eqM</span>} `{<span class="id" title="var">ML</span> : @<span class="id" title="var">MonadLaws</span> <span class="id" title="var">M</span> <span class="id" title="var">MM</span> <span class="id" title="var">eqM</span>},<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">MonadLaws</span> (<span class="id" title="var">MT</span> <span class="id" title="var">M</span>)<br/>
+&nbsp;&nbsp;}.<br/>
+<span class="id" title="keyword">Existing Instance</span> <span class="id" title="var">liftML</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<hr/>
+ <a id="lab2"></a><h1 class="section">Illustration: a state monad transformer</h1>
+
+</div>
+<div class="code">
+
+<br/>
+<span class="id" title="keyword">Section</span> <span class="id" title="var">StateT</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The domain of states <span class="inlinecode"><span class="id" title="variable">S</span></span>
+</div>
+<div class="code">
+&nbsp;&nbsp;<span class="id" title="keyword">Variable</span> <span class="id" title="var">S</span> : <span class="id" title="keyword">Type</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The transformer adds a state on top of an effectful computation:
+     given an initial state, it is a computation taking place according
+     to the underlying rules, but computing a final state on the way.
+
+</div>
+<div class="code">
+&nbsp;&nbsp;<span class="id" title="keyword">Definition</span> <span class="id" title="var">stateT</span> : <span class="id" title="var">monT</span> :=<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">fun</span> <span class="id" title="var">M</span> <span class="id" title="var">T</span> ⇒ <span class="id" title="var">S</span> → <span class="id" title="var">M</span> (<span class="id" title="var">S</span> × <span class="id" title="var">T</span>)%<span class="id" title="keyword">type</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The <span class="inlinecode"><span class="id" title="method">ret</span></span> and <span class="inlinecode"><span class="id" title="method">bind</span></span> operation are extremely close to the ones
+     in the state monad, except that pure values and threading now
+     rely on the underlying <span class="inlinecode"><span class="id" title="method">ret</span></span> and <span class="inlinecode"><span class="id" title="method">bind</span></span> constructs.
+
+</div>
+<div class="code">
+&nbsp;&nbsp;<span class="id" title="keyword">Instance</span> <span class="id" title="var">stateTMTM</span> : <span class="id" title="var">MonadTM</span> <span class="id" title="var">stateT</span> :=<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;{|<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">liftMonad</span> <span class="id" title="var">M</span> <span class="id" title="var">_</span> :=<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{|<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">ret</span> <span class="id" title="var">_</span> <span class="id" title="var">x</span> :=<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">fun</span> <span class="id" title="var">s</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">ret</span> (<span class="id" title="var">s</span>,<span class="id" title="var">x</span>) ;<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">bind</span> <span class="id" title="var">_</span> <span class="id" title="var">_</span> <span class="id" title="var">c</span> <span class="id" title="var">k</span> :=<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">fun</span> <span class="id" title="var">s</span> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'(<span class="id" title="var">s'</span>,<span class="id" title="var">x</span>) &lt;- <span class="id" title="var">c</span> <span class="id" title="var">s</span>;;<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">k</span> <span class="id" title="var">x</span> <span class="id" title="var">s'</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|}<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;|}.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Underlying computations cannot access the state by definition:
+     <span class="inlinecode"><span class="id" title="projection">lift</span></span> therefore runs them, extract the computed value from them,
+     and return it paired with the unchanged initial state.
+
+</div>
+<div class="code">
+&nbsp;&nbsp;<span class="id" title="keyword">Instance</span> <span class="id" title="var">stateTMT</span> : <span class="id" title="var">MonadT</span> <span class="id" title="var">stateT</span> :=<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;{|<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">lift</span> <span class="id" title="var">M</span> <span class="id" title="var">_</span> :=<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">fun</span> <span class="id" title="var">T</span> (<span class="id" title="var">c</span> : <span class="id" title="var">M</span> <span class="id" title="var">T</span>) ⇒ <span class="id" title="keyword">fun</span> <span class="id" title="var">s</span> ⇒ <span class="id" title="var">x</span> &lt;- <span class="id" title="var">c</span>;; <span class="id" title="var">ret</span> (<span class="id" title="var">s</span>,<span class="id" title="var">x</span>)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;|}.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+We can left equivalences pointwise.
+</div>
+<div class="code">
+&nbsp;&nbsp;<span class="id" title="keyword">Instance</span> <span class="id" title="var">stateTMTEqM</span> : <span class="id" title="var">MonadTEqM</span> <span class="id" title="var">stateT</span> :=<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;{|<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">liftEqM</span> <span class="id" title="var">_</span> <span class="id" title="var">_</span> :=<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="keyword">fun</span> <span class="id" title="var">_</span> <span class="id" title="var">c1</span> <span class="id" title="var">c2</span> ⇒ <span class="id" title="keyword">∀</span> <span class="id" title="var">s</span>, <span class="id" title="var">c1</span> <span class="id" title="var">s</span> ≈ <span class="id" title="var">c2</span> <span class="id" title="var">s</span><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;|}.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Finally, we establish the laws: these proofs rely on the
+     respective instances for the underlying monad.
+
+</div>
+<div class="code">
+&nbsp;&nbsp;<span class="id" title="keyword">Instance</span> <span class="id" title="var">stateTEqMEquiv</span> : <span class="id" title="var">MonadTEqMEquiv</span> <span class="id" title="var">stateT</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">constructor</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">intros</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">constructor</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;- <span class="id" title="tactic">intros</span> <span class="id" title="var">x</span> <span class="id" title="var">s</span>; <span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;- <span class="id" title="tactic">intros</span> <span class="id" title="var">x</span> <span class="id" title="var">y</span> <span class="id" title="var">EQ</span> <span class="id" title="var">s</span>; <span class="id" title="var">now</span> <span class="id" title="tactic">symmetry</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;- <span class="id" title="tactic">intros</span> <span class="id" title="var">x</span> <span class="id" title="var">y</span> <span class="id" title="var">z</span> <span class="id" title="var">EQ1</span> <span class="id" title="var">EQ2</span> <span class="id" title="var">s</span>; <span class="id" title="var">etransitivity</span>; <span class="id" title="tactic">eauto</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Instance</span> <span class="id" title="var">stateTLaws</span> : <span class="id" title="var">MonadTLaws</span> <span class="id" title="var">stateT</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">constructor</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">intros</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">split</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;- <span class="id" title="tactic">intros</span> × <span class="id" title="var">s</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">cbn</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> <span class="id" title="var">bind_associativity</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">apply</span> <span class="id" title="var">Proper_bind</span>; [<span class="id" title="tactic">reflexivity</span> | <span class="id" title="tactic">intros</span> []].<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">apply</span> <span class="id" title="var">Proper_bind</span>; [<span class="id" title="tactic">reflexivity</span> | <span class="id" title="tactic">intros</span> []].<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;- <span class="id" title="tactic">intros</span> × <span class="id" title="var">s</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">cbn</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">now</span> <span class="id" title="tactic">rewrite</span> <span class="id" title="var">bind_ret_l</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;- <span class="id" title="tactic">intros</span> × <span class="id" title="var">s</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">cbn</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">pose</span> <span class="id" title="var">proof</span> <span class="id" title="var">bind_ret_r</span> <span class="id" title="var">_</span> (<span class="id" title="var">m</span> <span class="id" title="var">s</span>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">rewrite</span> &lt;- <span class="id" title="var">H</span> <span class="id" title="tactic">at</span> 2.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">apply</span> <span class="id" title="var">Proper_bind</span>; [<span class="id" title="tactic">reflexivity</span> | <span class="id" title="tactic">intros</span> []].<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">reflexivity</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;- <span class="id" title="tactic">intros</span> ?? <span class="id" title="var">m</span> <span class="id" title="var">n</span> <span class="id" title="var">EQ</span> <span class="id" title="var">k</span> <span class="id" title="var">g</span> <span class="id" title="var">EQ'</span> <span class="id" title="var">s</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">cbn</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">apply</span> <span class="id" title="var">Proper_bind</span>; <span class="id" title="tactic">auto</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">intros</span> [].<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">apply</span> <span class="id" title="var">EQ'</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Qed</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">End</span> <span class="id" title="var">StateT</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Note: Be careful, monad transformers do not always commute!
+   <span class="inlinecode"><span class="id" title="section">StateT</span></span> <span class="inlinecode"><a class="idref" href="http://coq.inria.fr/doc/V8.20.0/stdlib//Coq.Init.Datatypes.html#option"><span class="id" title="inductive">option</span></a></span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="variable">S</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><a class="idref" href="http://coq.inria.fr/doc/V8.20.0/stdlib//Coq.Init.Datatypes.html#option"><span class="id" title="inductive">option</span></a></span> <span class="inlinecode">(<span class="id" title="variable">S</span></span> <span class="inlinecode">×</span> <span class="inlinecode"><span class="id" title="var">T</span>)</span>
+   <span class="inlinecode"><span class="id" title="var">optionT</span></span> <span class="inlinecode"><span class="id" title="var">state</span></span> <span class="inlinecode"><span class="id" title="var">T</span></span> <span class="inlinecode">=</span> <span class="inlinecode"><span class="id" title="variable">S</span></span> <span class="inlinecode">→</span> <span class="inlinecode"><span class="id" title="variable">S</span></span> <span class="inlinecode">×</span> <span class="inlinecode">(<a class="idref" href="http://coq.inria.fr/doc/V8.20.0/stdlib//Coq.Init.Datatypes.html#option"><span class="id" title="inductive">option</span></a></span> <span class="inlinecode"><span class="id" title="var">T</span>)</span>
+   In one case, we may distinguished two failed computations having failed in different memory states,
+   while in the other one we only observe that failure happened.
+
+<div class="paragraph"> </div>
+
+ 2023-11-20 17:33
+</div>
+<div class="code">
+</div>
+
+
+
+
+
+
+
+
+</div>
+
+<div id="footer">
+<hr/><a href="coqindex.html">Index</a><hr/>This page has been generated by <a href="http://coq.inria.fr/">coqdoc</a>
+</div>
+
+</div>
+
+</body>
+</html>
